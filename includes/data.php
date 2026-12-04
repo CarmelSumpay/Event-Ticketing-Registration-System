@@ -1,5 +1,5 @@
 <?php
-// ---------- SETTINGS (easy to change) ----------
+// ---------- SETTINGS ----------
 const MIN_NAME_LENGTH = 4;                // change 4 to 8 for the live challenge
 
 // ---------- DATA (multidimensional associative arrays) ----------
@@ -43,3 +43,5 @@ $tiers = [
     'vip'       => ['label' => 'VIP',       'price' => 4500, 'perks' => 'Reserved seat, free drink'],
     'backstage' => ['label' => 'Backstage', 'price' => 9000, 'perks' => 'Meet the speakers, front row'],
 ];
+
+
