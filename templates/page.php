@@ -104,9 +104,9 @@ declare(strict_types=1);
 
             <label for="tier-id">Ticket tier</label>
             <select id="tier-id" name="tier_id" required>
-                <option value="">Choose a ticket tier</option>
+                <option value="" data-price="0">Choose a ticket tier</option>
                 <?php foreach ($tiers as $tier): ?>
-                <option value="<?= (int) $tier['tier_id'] ?>" <?= $form['tier_id'] === (string) $tier['tier_id'] ? 'selected' : '' ?>>
+                <option value="<?= (int) $tier['tier_id'] ?>" data-price="<?= (float) $tier['price'] ?>" <?= $form['tier_id'] === (string) $tier['tier_id'] ? 'selected' : '' ?>>
                     <?= $escape((string) $tier['label']) ?> - <?= $escape($registration->formatPeso((float) $tier['price'])) ?> (<?= $escape((string) $tier['perks']) ?>)
                 </option>
                 <?php endforeach; ?>
@@ -123,9 +123,12 @@ declare(strict_types=1);
                 </div>
             </div>
 
+            <p id="live-total" class="live-total" aria-live="polite">Estimated total: PHP 0.00</p>
+
             <label for="badge-photo">Badge photo</label>
             <span class="field-hint">JPG, PNG or WebP, max 2 MB</span>
             <input id="badge-photo" type="file" name="badge_photo" accept=".jpg,.jpeg,.png,.webp" required>
+            <img id="badge-photo-preview" class="badge-preview" alt="Selected badge photo preview" hidden>
 
             <button type="submit" class="btn-primary">Confirm booking</button>
         </form>
@@ -162,5 +165,8 @@ declare(strict_types=1);
         <?php endif; ?>
     </section>
 </main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>

@@ -18,12 +18,15 @@
             return;
         }
 
-        var price = Number($('input[name="tier_id"]:checked, input[name="tier"]:checked').data('price')) || 0;
+        var $selectedTier = $('#tier-id option:selected');
+        var price = $selectedTier.length
+            ? (Number($selectedTier.data('price')) || 0)
+            : (Number($('input[name="tier_id"]:checked, input[name="tier"]:checked').data('price')) || 0);
         var qty = Number($('[name="qty"]').val()) || 0;
         $total.text('Estimated total: ' + formatPeso(price * qty));
     }
 
-    $('input[name="tier_id"], input[name="tier"], [name="qty"]').on('change input', updateLiveTotal);
+    $('#tier-id, input[name="tier_id"], input[name="tier"], [name="qty"]').on('change input', updateLiveTotal);
     updateLiveTotal();
 
     var badgePreviewUrl = null;

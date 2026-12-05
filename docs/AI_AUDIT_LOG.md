@@ -43,3 +43,15 @@
   - Updated `renderAttendees()` using safe jQuery `.text()` and `.attr()` nodes to render the badge photo thumbnail and GAD gender/pronoun metadata consistently.
 - **Verification & Impact:**
   Verified `git diff classes/User.php` preserved Entry 1 fixes and confirmed `assets/app.js` renders all attendee columns cleanly via JSON without page reloads.
+
+
+## Entry 4: Reconnecting jQuery Live Total Calculator & Badge Photo Preview to Public Booking Template
+- **AI Tool Used:** GitHub Copilot Chat (VS Code)
+- **Target Files:** `templates/page.php` and `assets/app.js`
+- **Issue Identified (Missing Frontend Script & DOM Hook Regression):**
+  When refactoring `templates/page.php` for authenticated MySQL bookings, Copilot omitted the jQuery and `assets/app.js` `<script>` tags before `</body>`, switched ticket tiers to a `<select id="tier-id">` without `data-price` attributes, and removed the `#live-total` and `#badge-photo-preview` elements—breaking live price estimation and client-side badge image preview.
+- **Refactored & Hardened Code:**
+  - Restored SRI-verified jQuery 3.7.1 and `assets/app.js` at the end of `templates/page.php`.
+  - Added `data-price` attributes to `#tier-id` options alongside `#live-total` (`aria-live="polite"`) and `#badge-photo-preview`, and updated `updateLiveTotal()` in `assets/app.js` to read `#tier-id option:selected`.
+- **Verification & Impact:**
+  Verified changing ticket tiers or quantities updates the live PHP total immediately and selecting a badge photo renders a local preview prior to upload.

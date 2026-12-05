@@ -13,6 +13,7 @@
 | 2 | `classes/Database.php`, `classes/User.php` | GitHub Copilot | PHP 8+ OOP encapsulation (`private` DB credentials), centralized `executePrepared()` helper, `password_hash()`/`password_verify()`, `session_regenerate_id(true)`, and RBAC guards (`requireLogin`, `requireAdmin`). | [Agravante] |
 | 3 | `classes/Event.php`, `classes/Registration.php` | GitHub Copilot | Admin Event/Schedule CRUD with `ON DELETE RESTRICT` handling, server-side price lookup, `finfo_file()` MIME upload validation, whitelisted `ORDER BY`, and SQL `GROUP BY` GAD analytics. | [Sumpay] |
 | 4 | `api/filter_attendees.php`, `api/update_status.php`, `assets/app.js` | GitHub Copilot | RBAC-protected JSON endpoints (`json_encode()`), debounced jQuery `$.ajax()` live search/sort/status updates, and XSS-safe `.text()` DOM rendering. | [Rana&Ibo] |
+| 5 | `register.php`, `login.php`, `logout.php`, `index.php`, `templates/page.php` | GitHub Copilot | RBAC login guards, PRG redirects, GAD Option B gender/pronouns registration inputs, and XSS-escaped private attendee ticket cards. | [Agravante&Sumpay] |
 ---
 
 ## Detailed Iteration Records
@@ -72,3 +73,17 @@
 - **Verification & Outcome:**
   - Verified unauthenticated requests to `api/filter_attendees.php` return HTTP `403` JSON (`{"success":false,"message":"Unauthorized"}`).
   - Audited `assets/app.js` and removed the obsolete midterm HTML-scraping `.sort-controls` handler while adding badge thumbnail and GAD gender/pronouns cells to `renderAttendees()`, logging the refactor in `docs/AI_AUDIT_LOG.md` (Entry 3).
+
+
+  ### Iteration 5: Authentication Flow, GAD Option B Registration & Public Booking Portal
+- **AI Tool Used:** GitHub Copilot Chat (VS Code — New Session)
+- **Target Files:** `register.php`, `login.php`, `logout.php`, `index.php`, `templates/page.php`
+- **Transcript Reference:** `docs/transcripts/05_copilot_auth_and_booking_ui.pdf`
+- **Prompt Strategy & Constraints Applied:**
+  Started a fresh Copilot session referencing the OOP classes and CSS stylesheet to connect the authentication and attendee booking workflows to MySQL:
+  1. **GAD Option B Registration (`register.php`):** Included optional `gender` allowlist select and `pronouns` input alongside `User::register()` validation and PRG redirect to `login.php?registered=1`.
+  2. **Role-Aware Login & Logout (`login.php`, `logout.php`):** Routed admins to `admin/dashboard.php` and attendees to `index.php`, using `User::logout()` to destroy sessions cleanly.
+  3. **Authenticated Booking & Digital Badges (`index.php`, `templates/page.php`):** Enforced `$user->requireLogin()`, queried active events and ticket tiers from MySQL, processed badge uploads via `Registration::createBooking()` with `$_SESSION['flash_success']` PRG feedback, and escaped all user output with `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`.
+- **Verification & Outcome:**
+  - Verified `git diff` preserved all prior `User.php` and `Registration.php` security fixes.
+  - Audited `templates/page.php` and `assets/app.js` and reconnected jQuery 3.7.1, `data-price` attributes, `#live-total`, and `#badge-photo-preview`, logging the refactor in `docs/AI_AUDIT_LOG.md` (Entry 4).
