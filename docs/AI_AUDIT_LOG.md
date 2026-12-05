@@ -29,3 +29,17 @@
   - Added `WHERE r.status != 'cancelled'` across all `GROUP BY` queries in `Registration::getGadAnalytics()` and added a cross-tabulated `by_gender_and_tier` query so admins can evaluate gender representation across ticket tiers.
 - **Verification & Impact:**
   Verified admins can create new events without a guest speaker and confirmed cancelling an attendee record immediately deducts their tickets and revenue from the GAD analytics totals.
+
+
+  ## Entry 3: Removing Legacy HTML-Scraping AJAX Handler & Preserving Badge/GAD Columns in JSON Rendering
+- **AI Tool Used:** GitHub Copilot Chat (VS Code)
+- **Target File:** `assets/app.js` (and scope check on `classes/User.php`)
+- **Issue Identified (Architecture Consistency & Unintended Scope Mutation):**
+  1. Copilot left the midterm HTML-scraping `.sort-controls` `$.ajax({ dataType: 'html' })` handler in `assets/app.js` alongside the new `filter_attendees.php` JSON endpoint, creating duplicate sorting paths.
+  2. Copilot's `renderAttendees()` DOM builder omitted the attendee's badge photo thumbnail and gender/pronouns columns, causing table columns to shift after an AJAX search or filter.
+  3. Copilot also touched `classes/User.php` unprompted, requiring a `git diff` audit to ensure Entry 1's normalization fixes remained intact.
+- **Refactored & Hardened Code:**
+  - Removed the legacy HTML-scraping `.sort-controls` handler so all attendee sorting and filtering flows through `../api/filter_attendees.php` (`dataType: 'json'`).
+  - Updated `renderAttendees()` using safe jQuery `.text()` and `.attr()` nodes to render the badge photo thumbnail and GAD gender/pronoun metadata consistently.
+- **Verification & Impact:**
+  Verified `git diff classes/User.php` preserved Entry 1 fixes and confirmed `assets/app.js` renders all attendee columns cleanly via JSON without page reloads.

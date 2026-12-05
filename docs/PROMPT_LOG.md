@@ -9,9 +9,10 @@
 
 | Step | Target File / Module | AI Tool | Architectural Focus & Constraints Given | Verified By |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `database/schema.sql` | GitHub Copilot | Normalized 5-table InnoDB schema with Primary/Foreign Keys, GAD Option B columns (`gender`, `pronouns`), Admin Event CRUD support (`is_active`), and seed data (SQL-only constraint). | [Your Name] |
-| 2 | `classes/Database.php`, `classes/User.php` | GitHub Copilot | PHP 8+ OOP encapsulation (`private` DB credentials), centralized `executePrepared()` helper, `password_hash()`/`password_verify()`, `session_regenerate_id(true)`, and RBAC guards (`requireLogin`, `requireAdmin`). | [Your Name] |
-| 3 | `classes/Event.php`, `classes/Registration.php` | GitHub Copilot | Admin Event/Schedule CRUD with `ON DELETE RESTRICT` handling, server-side price lookup, `finfo_file()` MIME upload validation, whitelisted `ORDER BY`, and SQL `GROUP BY` GAD analytics. | [Your Name] |
+| 1 | `database/schema.sql` | GitHub Copilot | Normalized 5-table InnoDB schema with Primary/Foreign Keys, GAD Option B columns (`gender`, `pronouns`), Admin Event CRUD support (`is_active`), and seed data (SQL-only constraint). | [Rana] |
+| 2 | `classes/Database.php`, `classes/User.php` | GitHub Copilot | PHP 8+ OOP encapsulation (`private` DB credentials), centralized `executePrepared()` helper, `password_hash()`/`password_verify()`, `session_regenerate_id(true)`, and RBAC guards (`requireLogin`, `requireAdmin`). | [Agravante] |
+| 3 | `classes/Event.php`, `classes/Registration.php` | GitHub Copilot | Admin Event/Schedule CRUD with `ON DELETE RESTRICT` handling, server-side price lookup, `finfo_file()` MIME upload validation, whitelisted `ORDER BY`, and SQL `GROUP BY` GAD analytics. | [Sumpay] |
+| 4 | `api/filter_attendees.php`, `api/update_status.php`, `assets/app.js` | GitHub Copilot | RBAC-protected JSON endpoints (`json_encode()`), debounced jQuery `$.ajax()` live search/sort/status updates, and XSS-safe `.text()` DOM rendering. | [Rana&Ibo] |
 ---
 
 ## Detailed Iteration Records
@@ -57,3 +58,17 @@
 - **Verification & Outcome:**
   - Verified all SQL operations route through `$this->database->executePrepared()`.
   - Audited both classes and caught two logic bugs—mandatory guest speaker validation blocking speaker-less events and cancelled tickets inflating GAD revenue totals—documenting and fixing both in `docs/AI_AUDIT_LOG.md` (Entry 2).
+
+
+  ### Iteration 4: Asynchronous JSON API Endpoints & Dynamic jQuery AJAX Layer
+- **AI Tool Used:** GitHub Copilot Chat (VS Code — New Session)
+- **Target Files:** `api/filter_attendees.php`, `api/update_status.php`, `assets/app.js`
+- **Transcript Reference:** `docs/transcripts/04_copilot_ajax_endpoints.pdf`
+- **Prompt Strategy & Constraints Applied:**
+  Started a fresh Copilot session referencing `#file:classes/Database.php`, `#file:classes/User.php`, `#file:classes/Registration.php`, and `#file:assets/app.js` to replace static page reloads with asynchronous JSON communication while protecting against unauthorized access and DOM XSS:
+  1. **RBAC-Protected JSON Endpoints (`api/*.php`):** Enforced `Content-Type: application/json; charset=utf-8` headers, HTTP method validation (`POST` on `update_status.php`), and `User::isAdmin()` checks returning HTTP `403`/`405` JSON responses before executing any database queries.
+  2. **Server-Enriched JSON Payloads (`api/filter_attendees.php`):** Combined `Registration::getAttendees()` with `formatPeso()`, `getSpendLevel()`, and `getGroupType()` helper outputs inside `json_encode()`.
+  3. **XSS-Safe jQuery AJAX Rendering (`assets/app.js`):** Required debounced `$.ajax()` filtering (`#adminSearch`, `#adminEventFilter`, `#adminSort`), inline status updates (`.status-select`), and strict `.text()` / `.attr()` node construction instead of raw HTML string concatenation.
+- **Verification & Outcome:**
+  - Verified unauthenticated requests to `api/filter_attendees.php` return HTTP `403` JSON (`{"success":false,"message":"Unauthorized"}`).
+  - Audited `assets/app.js` and removed the obsolete midterm HTML-scraping `.sort-controls` handler while adding badge thumbnail and GAD gender/pronouns cells to `renderAttendees()`, logging the refactor in `docs/AI_AUDIT_LOG.md` (Entry 3).

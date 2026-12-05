@@ -18,12 +18,12 @@
             return;
         }
 
-        var price = Number($('input[name="tier"]:checked').data('price')) || 0;
+        var price = Number($('input[name="tier_id"]:checked, input[name="tier"]:checked').data('price')) || 0;
         var qty = Number($('[name="qty"]').val()) || 0;
         $total.text('Estimated total: ' + formatPeso(price * qty));
     }
 
-    $('input[name="tier"], [name="qty"]').on('change input', updateLiveTotal);
+    $('input[name="tier_id"], input[name="tier"], [name="qty"]').on('change input', updateLiveTotal);
     updateLiveTotal();
 
     var badgePreviewUrl = null;
@@ -47,55 +47,14 @@
         $preview.attr('src', badgePreviewUrl).prop('hidden', false);
     });
 
-    $('select[name="event"]').on('change', function () {
+    $('select[name="event"], select[name="event_id"]').on('change', function () {
         var selectedEvent = this.value;
         $('[data-event-date-group]').each(function () {
             var isSelectedEvent = this.getAttribute('data-event-date-group') === selectedEvent;
             $(this).prop('hidden', !isSelectedEvent);
             if (!isSelectedEvent) {
-                $(this).find('input[name="event_date"]').prop('checked', false);
+                $(this).find('input[name="schedule_id"], input[name="event_date"]').prop('checked', false);
             }
-        });
-    });
-
-    $('.sort-controls').on('click', 'a[href]', function (event) {
-        var link = this;
-        event.preventDefault();
-
-        $.ajax({
-            url: link.href,
-            method: 'GET',
-            dataType: 'html'
-        }).done(function (html) {
-            var responseDocument = new DOMParser().parseFromString(html, 'text/html');
-            var $currentBody = $('.attendee-table tbody');
-            var $updatedBody = $(responseDocument).find('.attendee-table tbody');
-
-            if ($currentBody.length && $updatedBody.length) {
-                $currentBody.html($updatedBody.html());
-            } else if ($currentBody.length || $updatedBody.length) {
-                window.location.assign(link.href);
-                return;
-            }
-
-            var selectedSort = new URL(link.href).searchParams.get('sort');
-            $('.sort-controls a[href]').each(function () {
-                var sort = new URL(this.href).searchParams.get('sort');
-                var $responseLink = $(responseDocument).find('.sort-controls a[href]').filter(function () {
-                    return new URL(this.href).searchParams.get('sort') === sort;
-                }).first();
-
-                if (sort === selectedSort && $responseLink.length) {
-                    $(this).attr('class', $responseLink.attr('class')).attr('aria-current', 'true');
-                } else {
-                    $(this).removeAttr('aria-current');
-                    if ($responseLink.length) {
-                        $(this).attr('class', $responseLink.attr('class'));
-                    }
-                }
-            });
-        }).fail(function () {
-            window.location.assign(link.href);
         });
     });
 
@@ -112,33 +71,74 @@
         $body.empty();
         if (!rows.length) {
             $('<tr>').append(
-                $('<td>', { colspan: 10 }).text('No attendees found.')
+                $('<td>', { colspan: 12 }).text('No attendees found.')
             ).appendTo($body);
             return;
         }
 
         rows.forEach(function (attendee, index) {
-            var $row = $('<tr>');
+            var $row = $('<tr>').attr('data-reg-id', attendee.reg_id);
+
+            // 1. Row Number
             $('<td>').text(index + 1).appendTo($row);
 
-            var $name = $('<td>').text(attendee.full_name || '');
-            $('<small>').text(attendee.email || '').appendTo($name);
-            $row.append($name);
+            // 2. Badge Photo Thumbnail
+            var $photoCell = $('<td>');
+            if (attendee.photo) {
+                $('<img>', {
+                    src: '../uploads/' + encodeURIComponent(attendee.photo),
+                    alt: (attendee.full_name || 'Attendee') + ' badge photo',
+                    class: 'badge-thumb',
+                    width: 44,
+                    height: 44
+                }).appendTo($photoCell);
+            } else {
+                $photoCell.text('—');
+            }
+            $row.append($photoCell);
 
+            // 3. Attendee Name + Email
+            var $nameCell = $('<td>').text(attendee.full_name || '');
+            $('<br>').appendTo($nameCell);
+            $('<small>').text(attendee.email || '').appendTo($nameCell);
+            $row.append($nameCell);
+
+            // 4. GAD Gender & Pronouns
+            var gadText = attendee.gender || 'Unspecified';
+            if (attendee.pronouns) {
+                gadText += ' (' + attendee.pronouns + ')';
+            }
+            $('<td>').text(gadText).appendTo($row);
+
+            // 5. Event Name
             $('<td>').text(attendee.event_name || '').appendTo($row);
+
+            // 6. Schedule Day & Date
             $('<td>').text((attendee.day_label || '') + ' - ' + (attendee.event_date || '')).appendTo($row);
+
+            // 7. Tier & Quantity
             $('<td>').text((attendee.tier_label || '') + ' × ' + (attendee.qty || 0)).appendTo($row);
+
+            // 8. Ticket Code
             $('<td>').text(attendee.ticket_code || '').appendTo($row);
+
+            // 9. Formatted Total
             $('<td>').text(attendee.formatted_total || '').appendTo($row);
+
+            // 10. Spend Level
             $('<td>').text(attendee.spend_level || '').appendTo($row);
+
+            // 11. Group Type
             $('<td>').text(attendee.group_type || '').appendTo($row);
 
+            // 12. Status Badge & Interactive Select
             var $statusCell = $('<td>');
             $('<span>', {
                 class: 'status-badge',
                 'data-status-badge': '',
-                text: attendee.status || ''
+                text: (attendee.status || '').replace('_', ' ')
             }).appendTo($statusCell);
+
             var $statusSelect = $('<select>', {
                 class: 'status-select',
                 'data-reg-id': attendee.reg_id,
@@ -157,6 +157,7 @@
             });
             $statusCell.append($statusSelect);
             $row.append($statusCell);
+
             $body.append($row);
         });
     }
@@ -187,7 +188,7 @@
             }
             if (!response || response.success !== true || !Array.isArray(response.attendees)) {
                 $body.empty().append(
-                    $('<tr>').append($('<td>', { colspan: 10 }).text('Unable to load attendees.'))
+                    $('<tr>').append($('<td>', { colspan: 12 }).text('Unable to load attendees.'))
                 );
                 return;
             }
@@ -199,7 +200,7 @@
                 return;
             }
             $body.empty().append(
-                $('<tr>').append($('<td>', { colspan: 10 }).text('Unable to load attendees.'))
+                $('<tr>').append($('<td>', { colspan: 12 }).text('Unable to load attendees.'))
             );
         });
     }
@@ -209,11 +210,6 @@
         attendeeSearchTimer = window.setTimeout(filterAttendees, 250);
     });
     $('#adminEventFilter, #adminSort').on('change', filterAttendees);
-    $('#adminSearch, #adminEventFilter, #adminSort').first().each(function () {
-        if ($('#attendeeTableBody').length) {
-            filterAttendees();
-        }
-    });
 
     $(document).on('focus', '.status-select', function () {
         $(this).data('previous-status', $(this).val());
