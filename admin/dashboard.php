@@ -101,12 +101,18 @@ $sharePercent = static fn (float $amount, float $total): float =>
     <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="site-header">
+<header class="site-header admin-header">
     <a class="brand" href="../index.php">GATEPASS</a>
     <nav class="site-nav" aria-label="Account navigation">
-        <span class="user-greeting">Admin dashboard</span>
-        <a href="../index.php">View site</a>
-        <a href="../logout.php">Logout</a>
+        <span class="user-greeting admin-role">Admin dashboard</span>
+        <a class="nav-pill" href="../index.php">
+            <svg class="nav-pill-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            View site
+        </a>
+        <a class="nav-logout" href="../logout.php">
+            <svg class="nav-logout-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Logout
+        </a>
     </nav>
 </header>
 

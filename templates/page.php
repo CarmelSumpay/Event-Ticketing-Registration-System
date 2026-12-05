@@ -22,7 +22,10 @@ declare(strict_types=1);
             <?php endif; ?>
         </span>
         <?php if ($user->isAdmin()): ?>
-        <a href="admin/dashboard.php">Admin Portal</a>
+        <a class="nav-pill nav-pill-accent" href="admin/dashboard.php">
+            <svg class="nav-pill-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Admin Portal
+        </a>
         <?php endif; ?>
         <a class="nav-logout" href="logout.php">
             <svg class="nav-logout-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>

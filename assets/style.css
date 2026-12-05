@@ -789,7 +789,8 @@ button:focus-visible {
     color: var(--text);
     font-size: 15px;
 }
-.site-nav .nav-logout {
+.site-nav .nav-logout,
+.site-nav .nav-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -806,15 +807,35 @@ button:focus-visible {
     white-space: nowrap;
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
-.site-nav .nav-logout-icon { flex: none; }
-.site-nav .nav-logout:hover {
+.site-nav .nav-logout-icon, .site-nav .nav-pill-icon { flex: none; }
+.site-nav .nav-logout:hover,
+.site-nav .nav-pill:hover {
     border-color: var(--pink-dark);
     background: #fff;
     color: #9d174d;
     box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
 }
-.site-nav .nav-logout:active { background: var(--soft); box-shadow: none; }
-.site-nav .nav-logout:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+.site-nav .nav-logout:active, .site-nav .nav-pill:active { background: var(--soft); box-shadow: none; }
+.site-nav .nav-logout:focus-visible, .site-nav .nav-pill:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+
+/* Accent pill (e.g. Admin Portal): soft-filled so it reads as a
+   destination, a step above the outlined Logout, below solid CTAs. */
+.site-nav .nav-pill.nav-pill-accent {
+    border-color: var(--line);
+    background: var(--soft);
+    color: var(--pink-dark);
+}
+.site-nav .nav-pill.nav-pill-accent:hover {
+    border-color: var(--pink-dark);
+    background: #fbcfe8;
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.16);
+}
+.site-nav .nav-pill.nav-pill-accent:active {
+    background: var(--line);
+    color: #9d174d; /* keeps 4.8:1 on the pressed fill */
+    box-shadow: none;
+}
 
 /* 2. Booking form rhythm: label sits close to its own control,
    generous space before the next field. */
@@ -1072,11 +1093,187 @@ button:focus-visible {
 }
 @media (max-width: 380px) {
     #my-tickets .ticket-meta { grid-template-columns: 1fr; }
-    .site-nav .nav-logout { padding: 0 12px; }
+    .site-nav .nav-logout, .site-nav .nav-pill { padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .site-nav .nav-logout, #book select,
+    .site-nav .nav-logout, .site-nav .nav-pill, #book select,
     #book form > input[type=file]::file-selector-button { transition: none; }
+}
+
+/* ==========================================================
+   Admin dashboard (admin/dashboard.php) polish.
+   Prefixed with .admin-header / .admin-main so these win over the
+   older admin rules further down the file.
+   ========================================================== */
+
+/* 1–2. Header shares the main column's width + side gutters */
+.site-header.admin-header,
+main.admin-main {
+    max-width: 1280px;
+    padding-left: clamp(16px, 4vw, 40px);
+    padding-right: clamp(16px, 4vw, 40px);
+}
+.site-header.admin-header {
+    padding-top: 24px;
+    padding-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.admin-header .site-nav { gap: 10px; }
+.admin-header .admin-role {
+    margin-right: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* 3. Centered page heading */
+.admin-main .admin-page-heading {
+    margin: 18px auto 28px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    text-align: center;
+}
+.admin-main .admin-page-heading .section-sub {
+    max-width: 560px;
+    margin: 8px auto 0;
+}
+
+/* 4–5. Admin forms: field rhythm + control styling */
+.admin-main .admin-event-create { padding: 24px 24px 26px; }
+.admin-main .admin-event-create h3 { margin: 0 0 20px; }
+.admin-main .admin-event-card { padding: 24px; }
+.admin-main .admin-form .form-row,
+.admin-main .admin-schedule-form .form-row { gap: 0 20px; }
+
+.admin-main .admin-form label,
+.admin-main .admin-schedule-form label {
+    display: block;
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+.admin-main .admin-form label .field-hint {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+
+.admin-main .admin-form input[type=text],
+.admin-main .admin-form input[type=date],
+.admin-main .admin-schedule-form input[type=text],
+.admin-main .admin-schedule-form input[type=date],
+.admin-main .admin-schedule-form select,
+.admin-main .admin-attendee-filters input[type=text],
+.admin-main .admin-attendee-filters select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 8px 0 0;
+    padding: 11px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.admin-main .admin-form input:hover,
+.admin-main .admin-schedule-form input:hover,
+.admin-main .admin-schedule-form select:hover,
+.admin-main .admin-attendee-filters input:hover,
+.admin-main .admin-attendee-filters select:hover {
+    border-color: #f472b6;
+    background-color: #fffafc;
+}
+.admin-main .admin-form input:focus,
+.admin-main .admin-schedule-form input:focus,
+.admin-main .admin-schedule-form select:focus,
+.admin-main .admin-attendee-filters input:focus,
+.admin-main .admin-attendee-filters select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent;
+}
+
+/* Date fields: native picker kept, face refined */
+.admin-main input[type=date] {
+    color-scheme: light;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.admin-main input[type=date]::-webkit-datetime-edit { padding: 0; }
+.admin-main input[type=date]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+.admin-main input[type=date]::-webkit-calendar-picker-indicator {
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5' fill='none' stroke='%23be185d' stroke-width='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+    opacity: 1;
+    cursor: pointer;
+}
+.admin-main input[type=date]::-webkit-calendar-picker-indicator:hover { background-color: var(--line); }
+
+/* Selects in admin forms/filters get the same chevron as the booking form */
+.admin-main .admin-schedule-form select,
+.admin-main .admin-attendee-filters select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+.admin-main .admin-form button,
+.admin-main .admin-schedule-form button { margin-top: 4px; }
+.admin-main .admin-schedule-form { padding: 20px 0 22px; }
+.admin-main .admin-delete-form { padding-top: 16px; }
+
+/* Attendee filters: labels breathe above their controls */
+.admin-main .admin-attendee-filters { gap: 14px 16px; margin-top: 6px; }
+.admin-main .admin-attendee-filters label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.admin-main .admin-attendee-filters input[type=text],
+.admin-main .admin-attendee-filters select {
+    margin-top: 6px;
+    color: var(--text);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+@media (max-width: 640px) {
+    .site-header.admin-header { justify-content: flex-start; }
+    .admin-header .site-nav { justify-content: flex-start; }
+    .admin-main .admin-event-create,
+    .admin-main .admin-event-card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-main input, .admin-main select { transition: none; }
 }
 
 /* Sort controls as a segmented control */
