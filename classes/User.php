@@ -21,18 +21,33 @@ class User
         $pronouns = ($pronouns !== null && trim($pronouns) !== '') ? trim($pronouns) : null;
         $errors = [];
 
+        $allowedGenders = ['Woman', 'Man', 'Non-binary', 'Self-describe'];
+        if ($gender !== null && !in_array($gender, $allowedGenders, true)) {
+            $errors['gender'] = 'Select a valid gender option.';
+        }
+
         $nameLength = preg_match_all('/./us', $fullName);
         if ($nameLength === false || $nameLength < 4) {
             $errors['full_name'] = 'Full name must be at least 4 characters.';
+        } elseif ($nameLength > 100) {
+            $errors['full_name'] = 'Full name cannot exceed 100 characters.';
         }
 
         if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
             $errors['email'] = 'Enter a valid email address.';
+        } elseif (strlen($email) > 150) {
+            $errors['email'] = 'Email cannot exceed 150 characters.';
         }
 
         $passwordLength = preg_match_all('/./us', $password);
         if ($passwordLength === false || $passwordLength < 8) {
             $errors['password'] = 'Password must be at least 8 characters.';
+        }
+        if ($pronouns !== null) {
+            $pronounLength = preg_match_all('/./us', $pronouns);
+            if ($pronounLength === false || $pronounLength > 50) {
+                $errors['pronouns'] = 'Pronouns must be valid text and cannot exceed 50 characters.';
+            }
         }
 
         if ($errors !== []) {

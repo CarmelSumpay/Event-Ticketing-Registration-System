@@ -1,26 +1,24 @@
 | count, asort | index.php |
-# Gatepass - Event Ticketing (beginner version)
+# GATEPASS - Event Ticketing
 
-Copy all files into MAMP/htdocs/<your folder>/ then open http://localhost:8888/<your folder>/
-Needs PHP 8+ (the `match` expression). The uploads/ folder must be writable.
+GATEPASS is a PHP 8+ and MySQL event booking application. Copy the project into
+`MAMP/htdocs/<your-folder>/`, import `database/schema.sql` into a database named
+`gatepass_db`, and open `http://localhost:8888/<your-folder>/`. The default
+database connection uses MAMP's `root` account with an empty password. The
+`uploads/` folder must be writable by PHP.
 
-## Where each rubric item is
-| Topic | Where |
+## Main pages
+
+| Page | Purpose |
 |---|---|
-| Sticky POST form | index.php (top variables), templates/page.php (value="...") |
-| Validation empty/trim/filter_var | index.php, inside `if POST` |
-| XSS htmlspecialchars | includes/functions.php `e()`, used on every echo in page.php |
-| File upload + move_uploaded_file | index.php ("File upload checks" and "save everything") |
-| PRG header + exit | index.php, after add_registration() |
-| Multidimensional arrays | includes/data.php ($events, $tiers) |
-| 2+ typed functions | includes/functions.php (all of them) |
-| Pass by reference / static | add_registration(array &$list), next_ticket_id() |
-| count, asort | index.php |
-| foreach + endforeach / endif | templates/page.php |
-| if-elseif-else / match | get_level(), group_type() |
-| Math | calculate_ticket_total() |
-| ?? , <=> , .= , === | index.php ??, sort_by_total() <=>, $summary .=, === in several places |
+| `register.php` | Create an attendee account, with optional gender and pronouns |
+| `login.php`, `logout.php` | Authenticate and end attendee/admin sessions |
+| `index.php` | Browse active events, book tickets, and view the logged-in attendee's tickets and digital badges |
+| `templates/page.php` | Render the attendee booking page and account navigation |
+| `classes/User.php` | Validate registration and manage authentication/session state |
+| `classes/Event.php` | Load events and schedules from MySQL |
+| `classes/Registration.php` | Create bookings and retrieve ticket tiers and attendee bookings |
 
-## Live challenge quick edits
-- Name length: MIN_NAME_LENGTH in includes/data.php
-- Sort order: change 'desc' in `$_GET['sort'] ?? 'desc'` in index.php
+Page output escapes dynamic HTML with `htmlspecialchars(..., ENT_QUOTES,
+'UTF-8')`. Registration and booking submissions use Post/Redirect/Get after
+success to prevent accidental resubmission.

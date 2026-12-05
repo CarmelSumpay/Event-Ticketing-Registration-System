@@ -94,6 +94,22 @@ class Registration
             return ['success' => false, 'errors' => $errors];
         }
 
+        $scheduleStatement = $this->database->executePrepared(
+            'SELECT s.schedule_id
+             FROM event_schedules s
+             INNER JOIN events e ON e.event_id = s.event_id
+             WHERE s.schedule_id = ? AND e.is_active = 1
+             LIMIT 1',
+            'i',
+            [$scheduleId]
+        );
+        $scheduleStatement->store_result();
+        $scheduleExists = $scheduleStatement->num_rows > 0;
+        $scheduleStatement->close();
+        if (!$scheduleExists) {
+            return ['success' => false, 'errors' => ['schedule_id' => 'The selected event schedule is unavailable.']];
+        }
+
         $tierStatement = $this->database->executePrepared(
             'SELECT price FROM ticket_tiers WHERE tier_id = ? LIMIT 1',
             'i',
@@ -194,6 +210,60 @@ class Registration
             'reg_id' => $registrationId,
             'ticket_code' => $ticketCode,
         ];
+    }
+
+    public function getUserBookings(int $userId): array
+    {
+        if ($userId < 1) {
+            throw new InvalidArgumentException('A valid user is required.');
+        }
+
+        $statement = $this->database->executePrepared(
+            'SELECT r.reg_id, r.ticket_code, r.qty, r.total, r.photo, r.status,
+                    s.day_label, s.event_date, s.guest,
+                    e.name AS event_name, t.label AS tier_label
+             FROM registrations r
+             INNER JOIN event_schedules s ON s.schedule_id = r.schedule_id
+             INNER JOIN events e ON e.event_id = s.event_id
+             INNER JOIN ticket_tiers t ON t.tier_id = r.tier_id
+             WHERE r.user_id = ?
+             ORDER BY r.created_at DESC, r.reg_id DESC',
+            'i',
+            [$userId]
+        );
+        $statement->bind_result(
+            $registrationId,
+            $ticketCode,
+            $quantity,
+            $total,
+            $photo,
+            $status,
+            $dayLabel,
+            $eventDate,
+            $guest,
+            $eventName,
+            $tierLabel
+        );
+
+        $bookings = [];
+        while ($statement->fetch()) {
+            $bookings[] = [
+                'reg_id' => (int) $registrationId,
+                'ticket_code' => $ticketCode,
+                'qty' => (int) $quantity,
+                'total' => (float) $total,
+                'photo' => $photo,
+                'status' => $status,
+                'day_label' => $dayLabel,
+                'event_date' => $eventDate,
+                'guest' => $guest,
+                'event_name' => $eventName,
+                'tier_label' => $tierLabel,
+            ];
+        }
+        $statement->close();
+
+        return $bookings;
     }
 
     public function getAttendees(string $sort = 'DESC', string $search = '', ?int $eventId = null): array
