@@ -695,9 +695,84 @@ input[type=text]:focus, select:focus, input[type=file]:focus {
 .btn-primary:hover { 
     background: #9d174d; 
 }
-button:focus-visible { 
-    outline: 3px solid var(--pink); 
-    outline-offset: 2px; 
+button:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+}
+
+/* Auth pages: secondary "Register" CTA + card footer prompt.
+   Kept above the end of the file on purpose: the tail of this stylesheet
+   currently sits inside an unclosed @media block (unresolved merge markers). */
+.site-nav .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 2px solid var(--pink-dark);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--pink-dark);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.18s ease;
+}
+.site-nav .nav-cta:hover {
+    border-color: #9d174d;
+    background: #fff;
+    color: #9d174d;
+    box-shadow: 0 6px 14px rgba(190, 24, 93, 0.16);
+    transform: translateY(-1px);
+}
+.site-nav .nav-cta:active {
+    background: var(--soft);
+    box-shadow: none;
+    transform: translateY(0);
+}
+.site-nav .nav-cta:focus-visible {
+    outline: 3px solid var(--pink-dark);
+    outline-offset: 3px;
+}
+
+.auth-box .auth-switch {
+    margin: 24px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--soft);
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+}
+.auth-box .auth-switch a {
+    display: inline-block;
+    padding: 4px 2px;
+    border-radius: 6px;
+    color: var(--pink-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.18s ease, text-decoration-thickness 0.18s ease;
+}
+.auth-box .auth-switch a:hover {
+    color: #9d174d;
+    text-decoration-thickness: 2px;
+}
+.auth-box .auth-switch a:focus-visible {
+    outline: 2px solid var(--pink-dark);
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .site-nav .nav-cta { padding: 0 16px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-nav .nav-cta, .auth-box .auth-switch a { transition: none; }
+    .site-nav .nav-cta:hover { transform: none; }
 }
 
 /* Sort controls as a segmented control */

@@ -41,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <header class="site-header">
     <a class="brand" href="index.php">GATEPASS</a>
-    <nav aria-label="Account navigation">
-        <a href="register.php">Register</a>
+    <nav class="site-nav" aria-label="Account navigation">
+        <a class="nav-cta" href="register.php">Register</a>
     </nav>
 </header>
 <main>
