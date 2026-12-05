@@ -9,11 +9,10 @@ class User
     }
 
     public function register(
-        string $fullName,
-        string $email,
-        string $password,
-        ?string $gender,
-        ?string $pronouns
+        $fullName = trim($fullName);
+        $email = strtolower(trim($email));
+        $gender = ($gender !== null && trim($gender) !== '') ? trim($gender) : null;
+        $pronouns = ($pronouns !== null && trim($pronouns) !== '') ? trim($pronouns) : null;
     ): array {
         $fullName = trim($fullName);
         $email = trim($email);
@@ -72,9 +71,9 @@ class User
     {
         $statement = $this->database->executePrepared(
             'SELECT user_id, full_name, password_hash, role, gender, pronouns
-             FROM users WHERE email = ? LIMIT 1',
+            FROM users WHERE email = ? LIMIT 1',
             's',
-            [trim($email)]
+            [strtolower(trim($email))]
         );
         $statement->bind_result($userId, $fullName, $passwordHash, $role, $gender, $pronouns);
 
