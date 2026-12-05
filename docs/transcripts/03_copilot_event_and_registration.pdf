@@ -1,0 +1,89 @@
+User: Using `#file:database/schema.sql`, `#file:classes/Database.php`, and `#file:includes/functions.php`, create two PHP 8+ strict-typed (`declare(strict_types=1);`) OOP classes inside `classes/` (injecting `Database` into both constructors via `private Database $database`):
+
+1. `classes/Event.php` (Admin Event & Schedule CRUD):
+   - `getAllEventsWithSchedules(bool $activeOnly = true): array` — returns events alongside their nested `event_schedules` rows (`schedule_id`, `day_label`, `event_date`, `guest`).
+   - `getEventById(int $eventId): ?array` — fetches a single event and its schedules using prepared statements.
+   - `createEvent(string $eventKey, string $name, string $dayLabel, string $eventDate, string $guest): array` — validates non-empty fields and valid `YYYY-MM-DD` date, checks duplicate `event_key`, inserts into `events` and `event_schedules` via prepared statements, and returns `['success' => bool, 'errors' => array]`.
+   - `updateEvent(int $eventId, string $name, int $isActive, int $scheduleId, string $dayLabel, string $eventDate, string $guest): array` — validates inputs and updates both `events` and `event_schedules` using prepared statements.
+   - `deleteEvent(int $eventId): array` — safely deletes an event via prepared statement, catching `mysqli_sql_exception` if `ON DELETE RESTRICT` blocks deletion because tickets have already been sold (returning `['success' => false, 'errors' => ['Cannot delete this event because tickets have already been sold. Archive it instead.']]`).
+
+2. `classes/Registration.php` (Ticket Booking, Badges & GAD Analytics):
+   - Preserve pure helper methods from `#file:includes/functions.php`: `formatPeso(float $amount): string`, `getSpendLevel(float $total): string`, and `getGroupType(int $qty): string`.
+   - `getAllTiers(): array` — fetches all rows from `ticket_tiers` ordered by `price ASC`.
+   - `createBooking(int $userId, int $scheduleId, int $tierId, int $age, int $qty, array $file): array` — validates age (13–120) and qty (1–10), queries the tier price from `ticket_tiers` in MySQL (never trusting client-side totals), validates the uploaded badge photo (JPG/PNG/WebP, max 2MB) using `finfo_file()` MIME inspection, moves it to `uploads/`, inserts into `registrations` via `prepare()` / `bind_param()`, and updates `ticket_code` to `'TKT-' . str_pad((string)$insertId, 3, '0', STR_PAD_LEFT)`.
+   - `getAttendees(string $sort = 'DESC', string $search = '', ?int $eventId = null): array` — joins `registrations`, `users`, `event_schedules`, `events`, and `ticket_tiers` to list registrations safely sorted by `total` (whitelisting `ASC`/`DESC` only, never interpolating raw user input into `ORDER BY`).
+   - `getGadAnalytics(): array` — runs SQL `GROUP BY` queries disaggregating registration counts, total tickets sold, and total PHP revenue by `COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified')` and `t.label` for the Admin GAD Dashboard.
+   - `updateStatus(int $regId, string $status): bool` — validates allowed statuses (`confirmed`, `checked_in`, `cancelled`) and updates `registrations.status` via prepared statement.
+
+Keep HTML out of both classes and strictly use `$this->database->executePrepared()` for all SQL queries.
+
+Copilot: Requested chat rename
+Completed with input: {
+  "title": "Add Event and Registration classes",
+  "automatic": true
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\database\\schema.sql"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Database.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\includes\\functions.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\User.php"
+}
+
+Ran terminal command: git status --short
+
+Search for `spend|group_type|get_level|ticket_tiers|registrations|event_schedules|formatP...`
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\includes\\data.php"
+}
+
+Ran terminal command: Get-ChildItem -Force; Get-ChildItem -Force classes; php -v
+Tool execution failed with exit code 1
+
+I’ve confirmed the database schema and helper behavior; I’m adding the two classes with prepared statements, validation, and transaction-safe writes.
+
+Edit [](), []()
+
+Ran terminal command: Get-ChildItem -Path 'C:\MAMP\bin\php' -Directory | Select-Object -ExpandProperty FullName; git --no-pager diff --check; git --no-pager diff --stat
+
+Search for `executePrepared\(|->query\(|->prepare\(`
+
+The core implementation is in place. I found MAMP’s PHP 8.3 runtime, so I’m tightening delete-error handling and upload cleanup before running syntax checks.
+
+Edit [](), []()
+
+Ran terminal command: & 'C:\MAMP\bin\php\php8.3.1\php.exe' -l 'C:\MAMP\htdocs\Event-Ticketing-Registration-System\classes\Event.php'; & 'C:\MAMP\bin\php\php8.3.1\php.exe' -l 'C:\MAMP\htdocs\Event-Ticketing-Registration-System\classes\Registration.php'
+
+Ran terminal command: git status --short; git --no-pager diff --check -- classes/Event.php classes/Registration.php; git --no-pager diff --no-index -- NUL classes/Event.php; git --no-pager diff --no-index -- NUL classes/Registration.php
+Tool execution failed with exit code 1
+
+Read Terminal
+Completed with input: {
+  "shellId": "18",
+  "delay": 30
+}
+
+Ran terminal command: & 'C:\MAMP\bin\php\php8.3.1\php.exe' -r "require 'classes/Database.php'; require 'classes/Registration.php'; `$database = (new ReflectionClass(Database::class))->newInstanceWithoutConstructor(); `$registration = new Registration(`$database); if (`$registration->formatPeso(1234.5) !== 'PHP 1,234.50' || `$registration->getSpendLevel(5000) !== 'Gold' || `$registration->getGroupType(5) !== 'Group') { exit(1); } echo 'Registration helpers passed.';"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git status --short
+
+Ran terminal command: & 'C:\MAMP\bin\php\php8.0.1\php.exe' -l 'C:\MAMP\htdocs\Event-Ticketing-Registration-System\classes\Event.php'; & 'C:\MAMP\bin\php\php8.0.1\php.exe' -l 'C:\MAMP\htdocs\Event-Ticketing-Registration-System\classes\Registration.php'
+
+Search for `\b(SELECT|INSERT|UPDATE|DELETE|FROM|JOIN)\b`
+
+Added [Event.php]() and [Registration.php](), with strict typing, prepared SQL, validation, and transaction-safe writes. Booking uses the database tier price and validates uploaded photo MIME type and size.
+
+Both files passed PHP 8.0 and 8.3 syntax checks; the registration helper smoke test passed. I left the pre-existing change in `docs/PROMPT_LOG.md` untouched.
