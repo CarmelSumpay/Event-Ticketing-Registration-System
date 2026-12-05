@@ -12,6 +12,22 @@
 (function () {
     'use strict';
 
+    // "Back to top": smooth scroll without writing #top into the URL, then move
+    // keyboard focus to the active section tab (or the page heading area).
+    // Without JS the link still works as a plain #top anchor.
+    Array.prototype.forEach.call(document.querySelectorAll('[data-back-to-top]'), function (link) {
+        link.addEventListener('click', function (event) {
+            event.preventDefault();
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            var focusTarget = document.querySelector('[data-admin-tabs]:not([hidden]) [aria-selected="true"]')
+                || document.querySelector('.admin-header .brand');
+            if (focusTarget) {
+                focusTarget.focus({ preventScroll: true });
+            }
+        });
+    });
+
     var tablist = document.querySelector('[data-admin-tabs]');
     if (!tablist) {
         return;

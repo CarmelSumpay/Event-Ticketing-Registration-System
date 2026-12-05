@@ -101,7 +101,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
     <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="site-header admin-header">
+<header class="site-header admin-header" id="top">
     <a class="brand" href="../index.php">GATEPASS</a>
     <nav class="site-nav" aria-label="Account navigation">
         <span class="user-greeting admin-role">Admin dashboard</span>
@@ -239,6 +239,13 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
+
+        <div class="admin-section-footer">
+            <a class="back-to-top" href="#top" data-back-to-top>
+                <svg class="back-to-top-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to top
+            </a>
+        </div>
     </section>
 
     <section class="box admin-panel" id="panel-analytics" data-tab-panel="analytics" aria-labelledby="analytics-heading">
@@ -268,7 +275,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Gender</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th><th>% share</th></tr>
+                            <tr><th>Gender</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>% share</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($genderRows === []): ?>
@@ -298,7 +305,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Ticket tier</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th><th>% share</th></tr>
+                            <tr><th>Ticket tier</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>% share</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($tierRows === []): ?>
@@ -328,7 +335,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Gender</th><th>Ticket tier</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th></tr>
+                            <tr><th>Gender</th><th>Ticket tier</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($crossRows === []): ?>

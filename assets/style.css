@@ -1353,6 +1353,274 @@ main.admin-main {
     .admin-main input, .admin-main select { transition: none; }
 }
 
+/* ----------------------------------------------------------
+   Admin: back-to-top, analytics, attendee table, status select
+   ---------------------------------------------------------- */
+
+/* 1. Back to top – same outlined pill as the header buttons */
+.admin-main .admin-section-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--soft);
+}
+.admin-main .back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pink-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-main .back-to-top-icon { flex: none; }
+.admin-main .back-to-top:hover {
+    border-color: var(--pink-dark);
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
+}
+.admin-main .back-to-top:active { background: var(--soft); box-shadow: none; }
+.admin-main .back-to-top:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+
+/* Shared table polish (analytics + attendees) */
+.admin-main .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    -webkit-overflow-scrolling: touch;
+    /* scroll shadows: a soft edge appears only on the side with hidden columns */
+    background:
+        linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0)) left center / 40px 100% no-repeat local,
+        linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)) right center / 40px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(190, 24, 93, 0.16), transparent) left center / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(190, 24, 93, 0.16), transparent) right center / 14px 100% no-repeat scroll,
+        #fff;
+}
+.admin-main .attendee-table { border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.admin-main .attendee-table th {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.admin-main .attendee-table td {
+    padding: 14px 18px;
+    border-top: 1px solid #fbe3ee;
+    background: transparent;
+    color: var(--text);
+    line-height: 1.45;
+    vertical-align: middle;
+}
+.admin-main .attendee-table tbody tr:first-child td { border-top: 0; }
+.admin-main .attendee-table tbody tr:nth-child(even) td { background: rgba(255, 240, 246, 0.45); }
+.admin-main .attendee-table tbody tr:hover td { background: #fff3f8; }
+.admin-main .attendee-table .num,
+.admin-main .attendee-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-main .attendee-table td[colspan] {
+    padding: 28px 18px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+    white-space: normal;
+}
+
+/* 2. GAD analytics: KPI cards + stacked breakdown panels */
+.admin-main .admin-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin: 0 0 32px;
+}
+.admin-main .admin-kpi {
+    position: relative;
+    gap: 10px;
+    padding: 22px 24px 22px 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff 0%, #fff6fa 100%);
+}
+.admin-main .admin-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(180deg, #f472b6, var(--pink-dark));
+}
+.admin-main .admin-kpi span {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.admin-main .admin-kpi strong {
+    color: var(--pink-dark);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.admin-main .admin-analytics-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+.admin-main .admin-analytics-panel {
+    padding: 22px 24px 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+}
+.admin-main .admin-analytics-panel h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    color: var(--pink-dark);
+    font-size: 18px;
+    line-height: 1.3;
+}
+.admin-main .admin-analytics-panel h3::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--pink-dark);
+}
+.admin-main .admin-cross-panel { grid-column: auto; }
+.admin-main .admin-analytics-table { min-width: 620px; }
+.admin-main .admin-analytics-table td:first-child { font-weight: 700; }
+.admin-main .share-cell { min-width: 190px; }
+.admin-main .share-cell > span:first-child {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.admin-main .share-bar { height: 8px; background: #fde4ef; }
+
+/* 3. Attendee table: sized, non-wrapping columns; horizontal scroll inside the card */
+.admin-main .admin-attendee-table { min-width: 1480px; }
+.admin-main .admin-attendee-table td { white-space: nowrap; }
+/* Row # */
+.admin-main .admin-attendee-table th:nth-child(1),
+.admin-main .admin-attendee-table td:nth-child(1) {
+    width: 64px;
+    color: var(--muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.admin-main .admin-attendee-table td:nth-child(1) { font-weight: 700; }
+/* Badge photo */
+.admin-main .admin-attendee-table th:nth-child(2),
+.admin-main .admin-attendee-table td:nth-child(2) { width: 84px; }
+.admin-main .admin-attendee-table .badge-thumb {
+    width: 46px;
+    height: 46px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--line);
+}
+/* Name & email: the one column allowed to wrap, so long emails never get cut */
+.admin-main .admin-attendee-table td:nth-child(3) {
+    min-width: 230px;
+    max-width: 300px;
+    white-space: normal;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.admin-main .admin-attendee-table td:nth-child(3) small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+/* Gender & pronouns, Event: allow a calm two-line wrap */
+.admin-main .admin-attendee-table td:nth-child(4) { min-width: 160px; white-space: normal; }
+.admin-main .admin-attendee-table td:nth-child(5) { min-width: 190px; max-width: 260px; white-space: normal; font-weight: 600; }
+/* Ticket code */
+.admin-main .admin-attendee-table td:nth-child(8) {
+    color: var(--pink-dark);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+/* Total */
+.admin-main .admin-attendee-table th:nth-child(9),
+.admin-main .admin-attendee-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-main .admin-attendee-table td:nth-child(9) { font-weight: 800; }
+/* Status: badge above its dropdown */
+.admin-main .admin-attendee-table th:nth-child(12),
+.admin-main .admin-attendee-table td:nth-child(12) { min-width: 190px; }
+.admin-main .admin-attendee-table .status-badge { display: table; margin: 0 0 8px; }
+.admin-main .admin-attendee-table td[colspan] { width: auto; color: var(--muted); font-weight: 600; text-align: center; }
+
+/* 4. Status dropdown (table) – same face as the other admin selects */
+.admin-main .status-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 160px;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 36px 8px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 15px 15px;
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.admin-main .status-select:hover { border-color: #f472b6; background-color: #fffafc; }
+.admin-main .status-select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent;
+}
+.admin-main .status-select:disabled { opacity: 0.6; cursor: progress; }
+.admin-main .status-select option { color: var(--text); font-weight: 500; }
+
+@media (max-width: 640px) {
+    .admin-main .admin-analytics-panel { padding: 16px; }
+    .admin-main .admin-kpi strong { font-size: 25px; }
+    .admin-main .admin-section-footer { justify-content: stretch; }
+    .admin-main .back-to-top { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-main .back-to-top, .admin-main .status-select { transition: none; }
+}
+
 /* Sort controls as a segmented control */
 .sort-controls {
     gap: 4px;
