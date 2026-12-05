@@ -1,0 +1,140 @@
+User: Using `#file:classes/Database.php`, `#file:classes/User.php`, `#file:classes/Event.php`, `#file:classes/Registration.php`, `#file:api/filter_attendees.php`, `#file:api/update_status.php`, `#file:assets/app.js`, and `#file:assets/style.css`, create `admin/dashboard.php` with PHP 8+ strict typing (`declare(strict_types=1);`) and XSS protection (`htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`):
+
+1. **Admin RBAC Middleware:**
+   - Call `$user->requireAdmin('../login.php');` at the very top before any HTML output.
+
+2. **Admin Event & Schedule CRUD (POST + PRG):**
+   - Handle `action === 'create_event'` (`Event::createEvent`), `action === 'update_event'` (`Event::updateEvent`), and `action === 'delete_event'` (`Event::deleteEvent`) using `$_SESSION['admin_flash']` and `header('Location: dashboard.php')` PRG redirects.
+   - Display a clean Event & Schedule Management section listing all active and archived events (`Event::getAllEventsWithSchedules(false)`), with forms to add a new event/schedule, edit/archive existing events, and delete unused events.
+
+3. **GAD Option A Disaggregated Analytics Dashboard:**
+   - Call `Registration::getGadAnalytics()` and render summary KPI cards (Total Registrations, Total Tickets Sold, Total Valid Revenue in PHP) plus clean disaggregated tables (and visual CSS percentage bars) showing:
+     - **Breakdown by Gender Identity** (`gender`, registration count, tickets sold, revenue, and % share)
+     - **Breakdown by Ticket Tier** (`tier_label`, registration count, tickets sold, revenue, and % share)
+     - **Cross-Disaggregation (Gender × Ticket Tier)** (`by_gender_and_tier`)
+
+4. **Dynamic AJAX Attendee Management Table:**
+   - Render filter controls matching `assets/app.js`: `#adminSearch` (text input), `#adminEventFilter` (event `<select>`), and `#adminSort` (`DESC` / `ASC` `<select>`), plus `#attendeeCount`.
+   - Render the 12-column attendee table (`#attendeeTableBody`) matching `renderAttendees()` in `assets/app.js` (Row #, Badge Photo `../uploads/...`, Name & Email, Gender & Pronouns, Event, Day & Date, Tier & Qty, Ticket Code, Formatted Total, Spend Level, Group Type, and Status Badge + `.status-select` dropdown).
+   - Load jQuery 3.7.1 and `../assets/app.js` at the bottom of `admin/dashboard.php`.
+
+Copilot: Requested chat rename
+Completed with input: {
+  "title": "Admin Dashboard",
+  "automatic": true
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Database.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\User.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Event.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Registration.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\api\\filter_attendees.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\api\\update_status.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\assets\\app.js"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\assets\\style.css"
+}
+
+Ran terminal command: git status --short; Get-ChildItem -Force
+
+The existing CRUD methods and attendee AJAX contract are clear. I’m checking the schema and shared page conventions now so the dashboard forms align with the database and existing layout.
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\database\\schema.sql"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\includes\\data.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\templates\\page.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\index.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\login.php"
+}
+
+Search for `admin_flash|admin/dashboard|requireAdmin|is_active|CREATE TABLE (events|event...`
+
+I’ll add the dashboard and the small JS/CSS pieces it needs: initial AJAX loading, clear management/analytics layout, and percentage-share bars. Event mutations will use the existing validated model methods and PRG flash messages.
+
+Edit [](), [](), []()
+
+Ran terminal command: php -l admin\dashboard.php; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check assets\app.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git status --short; git diff --stat; git diff -- admin\dashboard.php assets\app.js assets\style.css
+Tool execution failed with exit code 1
+
+Ran terminal command: Get-ChildItem C:\MAMP\bin\php -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName; Get-Command node -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source; git diff --check; git status --short; git diff --stat
+
+Read [](), lines 1 to 220
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\admin\\dashboard.php",
+  "view_range": [
+    1,
+    220
+  ]
+}
+
+Read [](), lines 221 to 460
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\admin\\dashboard.php",
+  "view_range": [
+    221,
+    460
+  ]
+}
+
+Search for `filterAttendees\(\);|Admin dashboard|admin-attendee-table|GAD disaggregated`
+
+Ran terminal command: & 'C:\MAMP\bin\php\php8.3.1\php.exe' -l admin\dashboard.php; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:\Program Files\nodejs\node.exe' --check assets\app.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git status --short; git diff --stat; git diff -- assets\app.js assets\style.css; git diff --no-index -- NUL admin\dashboard.php
+Tool execution failed with exit code 1
+
+The dashboard is in place; PHP 8.3 lint succeeded. I’m rerunning the checks without the verbose file diff (which caused the command wrapper to truncate output) and confirming the final changed-file list.
+
+Ran terminal command: & 'C:\MAMP\bin\php\php8.3.1\php.exe' -l admin\dashboard.php; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:\Program Files\nodejs\node.exe' --check assets\app.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; Write-Output 'PHP lint, JavaScript syntax, and diff whitespace checks passed.'; git status --short; git diff --stat
+
+Search for `No syntax errors|SyntaxError|diff --check|PHP lint`
+
+Implemented the admin dashboard with event/schedule CRUD and PRG flash messages, GAD analytics with revenue-share bars, and the 12-column AJAX attendee table. The attendee list loads automatically on page open.
+
+Updated [admin/dashboard.php](), [assets/app.js](), and [assets/style.css]().
+
+Verified PHP 8.3 syntax, JavaScript syntax, and `git diff --check`.

@@ -1,88 +1,62 @@
 <?php
-// Show PHP errors while developing (remove when done)
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
 
-session_start();
+declare(strict_types=1);
 
+<<<<<<< HEAD
+require_once __DIR__ . '/classes/Database.php';
+require_once __DIR__ . '/classes/User.php';
+require_once __DIR__ . '/classes/Event.php';
+require_once __DIR__ . '/classes/Registration.php';
+=======
 // Visit index.php?reset=1 to clear all saved registrations
 if (isset($_GET['reset'])) {
     $_SESSION = [];
     header('Location: index.php');
     exit;
 }
+>>>>>>> origin/main
 
-require 'includes/data.php';
-require 'includes/functions.php';
+$database = new Database();
+$user = new User($database);
+$user->requireLogin();
 
-// Make the uploads folder if it is missing
-if (!is_dir('uploads')) {
-    mkdir('uploads');
-}
-
-// Our saved registrations live in the session
-if (!isset($_SESSION['registrations'])) {
-    $_SESSION['registrations'] = [];
-}
-
-$legacy_event_details = [
-    'techfest' => ['name' => 'Bicol TechFest', 'date' => 'Nov 14, 2026'],
-    'sound'    => ['name' => 'Kabsat Sound Fest', 'date' => 'Dec 05, 2026'],
-    'artwalk'  => ['name' => 'Art and Food Walk', 'date' => 'Dec 19, 2026'],
-];
-
-foreach ($_SESSION['registrations'] as &$registration) {
-    if (!isset($registration['event_name']) && isset($legacy_event_details[$registration['event']])) {
-        $registration['event_name'] = $legacy_event_details[$registration['event']]['name'];
-    }
-    if (!isset($registration['event_date']) && isset($legacy_event_details[$registration['event']])) {
-        $registration['event_date'] = $legacy_event_details[$registration['event']]['date'];
-    }
-
-    $registration['total'] = calculate_ticket_total(
-        (float) $tiers[$registration['tier']]['price'],
-        (int) $registration['qty']
-    );
-    unset($registration['subtotal'], $registration['discount_rate'], $registration['discount'], $registration['fee'], $registration['tax']);
-}
-unset($registration);
-
-// Sticky form values (?? gives an empty default when nothing was sent)
-$name      = $_POST['name'] ?? '';
-$email     = $_POST['email'] ?? '';
-$age       = $_POST['age'] ?? '';
-$event     = $_POST['event'] ?? '';
-$tier      = $_POST['tier'] ?? '';
-$qty       = $_POST['qty'] ?? '1';
-$agree     = $_POST['agree'] ?? '';
-$event_date = $_POST['event_date'] ?? '';
-$temp_badge = $_SESSION['temp_badge'] ?? null;
-$selected_schedule = null;
-
+$events = (new Event($database))->getAllEventsWithSchedules(true);
+$registration = new Registration($database);
+$tiers = $registration->getAllTiers();
 $errors = [];
+$form = [
+    'schedule_id' => '',
+    'tier_id' => '',
+    'age' => '',
+    'qty' => '1',
+];
+$escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$postString = static fn (string $key): string =>
+    isset($_POST[$key]) && is_string($_POST[$key]) ? $_POST[$key] : '';
 
+<<<<<<< HEAD
+=======
 // Form was submitted
+>>>>>>> origin/main
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $name  = trim($name);
-    $email = trim($email);
-    $age   = trim($age);
-    $qty   = trim($qty);
-
-    // Name
-    if (empty($name)) {
-        $errors[] = 'Please enter your name.';
-    } elseif (strlen($name) < MIN_NAME_LENGTH) {
-        $errors[] = 'Name must be at least ' . MIN_NAME_LENGTH . ' characters.';
+    foreach (array_keys($form) as $field) {
+        $form[$field] = $postString($field);
     }
 
-    // Email
-    if (empty($email)) {
-        $errors[] = 'Please enter your email.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'That email is not valid.';
-    }
+    $scheduleId = filter_var($form['schedule_id'], FILTER_VALIDATE_INT);
+    $tierId = filter_var($form['tier_id'], FILTER_VALIDATE_INT);
+    $age = filter_var($form['age'], FILTER_VALIDATE_INT);
+    $quantity = filter_var($form['qty'], FILTER_VALIDATE_INT);
 
+<<<<<<< HEAD
+    $result = $registration->createBooking(
+        (int) $_SESSION['user_id'],
+        $scheduleId === false ? 0 : $scheduleId,
+        $tierId === false ? 0 : $tierId,
+        $age === false ? 0 : $age,
+        $quantity === false ? 0 : $quantity,
+        $_FILES['badge_photo'] ?? []
+=======
     // Age
     if (empty($age)) {
         $errors[] = 'Please enter your age.';
@@ -241,26 +215,28 @@ if ($receipt !== null) {
     $receipt['total'] = calculate_ticket_total(
         (float) $tiers[$receipt['tier']]['price'],
         (int) $receipt['qty']
+>>>>>>> origin/main
     );
+
+    if ($result['success']) {
+        $_SESSION['flash_success'] = 'Your booking is confirmed. Ticket code: ' . $result['ticket_code'];
+        header('Location: index.php');
+        exit;
+    }
+
+    $errors = $result['errors'];
 }
-unset($_SESSION['receipt']);   // show the receipt only once
 
-$sort = $_GET['sort'] ?? 'desc';
-if ($sort !== 'asc' && $sort !== 'desc') {
-    $sort = 'desc';
-}
-$attendees = $_SESSION['registrations'];
-$people = sort_by_total($attendees, $sort);
+$flashSuccess = isset($_SESSION['flash_success']) && is_string($_SESSION['flash_success'])
+    ? $_SESSION['flash_success']
+    : null;
+unset($_SESSION['flash_success']);
+$bookings = $registration->getUserBookings((int) $_SESSION['user_id']);
+$attendeeName = isset($_SESSION['full_name']) && is_string($_SESSION['full_name'])
+    ? $_SESSION['full_name']
+    : '';
+$attendeePronouns = isset($_SESSION['pronouns']) && is_string($_SESSION['pronouns'])
+    ? $_SESSION['pronouns']
+    : '';
 
-$attendee_count = count($attendees);
-$total_revenue = calculate_total($attendees);
-$summary = $attendee_count . ' Registered | PHP ' . number_format($total_revenue, 2) . ' collected';
-
-// asort: tiers ordered from cheapest to most expensive
-$prices = [];
-foreach ($tiers as $key => $t) {
-    $prices[$key] = $t['price'];
-}
-asort($prices);
-
-require 'templates/page.php';
+require __DIR__ . '/templates/page.php';

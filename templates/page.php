@@ -1,3 +1,7 @@
+<?php
+
+declare(strict_types=1);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,296 +11,162 @@
     <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-
-<header>
-    <h1>GATEPASS</h1>
-    <p class="header-counter"><?= e($summary) ?></p>
+<header class="site-header">
+    <a class="brand" href="index.php">GATEPASS</a>
+    <nav class="site-nav" aria-label="Account navigation">
+        <?php if ($user->isLoggedIn()): ?>
+        <span class="user-greeting">
+            <?= $escape($attendeeName) ?>
+            <?php if ($attendeePronouns !== ''): ?>
+                <span class="user-pronouns">(<?= $escape($attendeePronouns) ?>)</span>
+            <?php endif; ?>
+        </span>
+        <?php if ($user->isAdmin()): ?>
+        <a href="admin/dashboard.php">Admin Portal</a>
+        <?php endif; ?>
+        <a href="logout.php">Logout</a>
+        <?php else: ?>
+        <a href="login.php">Login</a>
+        <a href="register.php">Register</a>
+        <?php endif; ?>
+    </nav>
 </header>
 
 <main>
-
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
             <p class="hero-eyebrow">GATEPASS / BICOL EVENTS</p>
-            <h2 id="hero-title">Make room for a night worth remembering.</h2>
-            <p>Find your people, discover something new, and get your next great night out on the calendar.</p>
-            <a class="hero-cta" href="#register">Register Now</a>
+            <h1 id="hero-title">Make room for a night worth remembering.</h1>
+            <p>Discover upcoming events, book your tickets, and find your digital badges here.</p>
+            <a class="hero-cta" href="#book">Browse tickets</a>
         </div>
-
-        <div class="hero-highlights" role="group" aria-label="Upcoming event highlights">
-            <p class="hero-highlights-title">Coming up in Bicol</p>
-            <?php foreach ($events as $event_highlight): ?>
-            <div class="hero-event">
-                <span class="hero-event-icon" aria-hidden="true">&#10022;</span>
-                <span>
-                    <strong><?= e($event_highlight['name']) ?></strong>
-                    <small><?= e($event_highlight['date']) ?></small>
-                </span>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-
-    <!-- RECEIPT: shows once after a successful registration -->
-    <?php if ($receipt !== null): ?>
-    <section class="receipt">
-        <img src="uploads/<?= e($receipt['photo']) ?>" alt="Badge photo">
-
-        <div>
-            <p class="code"><?= e($receipt['id']) ?></p>
-            <h2><?= e($receipt['name']) ?></h2>
-            <p><?= e($receipt['event_name'] ?? ($events[$receipt['event']]['name'] ?? $receipt['event'])) ?></p>
-            <p><?= e($receipt['event_date'] ?? ($events[$receipt['event']]['date'] ?? '')) ?></p>
-            <?php if (!empty($receipt['event_guest'])): ?>
-            <p>Guest: <?= e($receipt['event_guest']) ?></p>
+        <div class="hero-highlights">
+            <p class="hero-highlights-title">Upcoming events</p>
+            <?php if ($events === []): ?>
+            <p>No active events are available right now.</p>
+            <?php else: ?>
+                <?php foreach ($events as $event): ?>
+                <div class="hero-event">
+                    <span class="hero-event-icon" aria-hidden="true">&#10022;</span>
+                    <span>
+                        <strong><?= $escape((string) $event['name']) ?></strong>
+                        <?php foreach ($event['schedules'] as $schedule): ?>
+                        <small><?= $escape((string) $schedule['day_label']) ?> - <?= $escape((string) $schedule['event_date']) ?></small>
+                        <?php endforeach; ?>
+                    </span>
+                </div>
+                <?php endforeach; ?>
             <?php endif; ?>
-            <p><?= e(get_level($receipt['total'])) ?> attendee | <?= e(group_type($receipt['qty'])) ?></p>
         </div>
-
-        <table>
-            <tr class="grand">
-                <td>Total</td>
-                <td><?= e(peso($receipt['total'])) ?></td>
-            </tr>
-        </table>
     </section>
+
+    <?php if ($flashSuccess !== null): ?>
+    <p class="flash-success" role="status"><?= $escape($flashSuccess) ?></p>
     <?php endif; ?>
 
-
-    <!-- REGISTRATION FORM -->
-    <section class="box" id="register">
+    <section class="box" id="book">
         <div class="section-head">
-            <h2 class="section-title">Register</h2>
-            <p class="section-sub">Fill in your details, pick a date and tier, and your ticket is ready in seconds.</p>
+            <h2 class="section-title">Book your tickets</h2>
+            <p class="section-sub">Choose an active event date and ticket tier. Your badge photo will be part of your digital ticket.</p>
         </div>
 
-        <!-- Error messages -->
-        <?php if (!empty($errors)): ?>
-        <div class="errors">
-            <strong>To proceed, please fill these out:</strong>
+        <?php if ($errors !== []): ?>
+        <div class="errors" role="alert">
+            <strong>We couldn't complete your booking:</strong>
             <ul>
                 <?php foreach ($errors as $message): ?>
-                <li><?= e($message) ?></li>
+                <li><?= $escape((string) $message) ?></li>
                 <?php endforeach; ?>
             </ul>
         </div>
         <?php endif; ?>
 
+        <?php if ($events === [] || $tiers === []): ?>
+        <p>Ticket bookings are unavailable because there are no active events or ticket tiers.</p>
+        <?php else: ?>
         <form method="post" action="index.php" enctype="multipart/form-data">
-
-            <div class="form-row">
-                <label>Full name
-                    <input type="text" name="name" value="<?= e($name) ?>" autocomplete="name">
-                </label>
-
-                <label>Email
-                    <input type="text" name="email" value="<?= e($email) ?>" autocomplete="email">
-                </label>
-            </div>
-
-            <div class="form-row">
-                <label>Age
-                    <input type="text" name="age" value="<?= e($age) ?>" inputmode="numeric">
-                </label>
-
-                <label>Number of tickets
-                    <input type="text" name="qty" value="<?= e($qty) ?>" inputmode="numeric">
-                    <span class="field-hint">1 to 10 tickets per registration</span>
-                </label>
-            </div>
-
-            <!-- Event dropdown -->
-            <label>Event
-                <select name="event">
-                    <option value="">Choose an event</option>
-                    <?php foreach ($events as $key => $ev): ?>
-                    <option value="<?= e($key) ?>" <?= (($_POST['event'] ?? '') === $key) ? 'selected' : '' ?>>
-                        <?= e($ev['name']) ?>
+            <label for="schedule-id">Event date</label>
+            <select id="schedule-id" name="schedule_id" required>
+                <option value="">Choose an event date</option>
+                <?php foreach ($events as $event): ?>
+                <?php if ($event['schedules'] !== []): ?>
+                <optgroup label="<?= $escape((string) $event['name']) ?>">
+                    <?php foreach ($event['schedules'] as $schedule): ?>
+                    <option value="<?= (int) $schedule['schedule_id'] ?>" <?= $form['schedule_id'] === (string) $schedule['schedule_id'] ? 'selected' : '' ?>>
+                        <?= $escape((string) $schedule['day_label']) ?> - <?= $escape((string) $schedule['event_date']) ?>
+                        <?= $schedule['guest'] !== '' ? ' | Guest: ' . $escape((string) $schedule['guest']) : '' ?>
                     </option>
                     <?php endforeach; ?>
-                </select>
-            </label>
-
-            <div class="event-date-groups">
-                <?php foreach ($events as $event_key => $event_info): ?>
-                <fieldset class="event-date-group" data-event-date-group="<?= e($event_key) ?>" <?php if ($event !== $event_key): ?>hidden<?php endif; ?>>
-                    <legend>Choose an event date</legend>
-                    <?php foreach ($event_info['schedule'] as $scheduled_day): ?>
-                    <label class="event-date-option">
-                        <input type="radio" name="event_date" value="<?= e($scheduled_day['date']) ?>" <?= $event === $event_key && $event_date === $scheduled_day['date'] ? 'checked' : '' ?>>
-                        <span>
-                            <?= e($scheduled_day['day']) ?> - <?= e($scheduled_day['date']) ?>
-                            <?php if (!empty($scheduled_day['guest'])): ?>
-                            <small>Guest: <?= e($scheduled_day['guest']) ?></small>
-                            <?php endif; ?>
-                        </span>
-                    </label>
-                    <?php endforeach; ?>
-                </fieldset>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- Ticket tiers (cheapest first) -->
-            <p class="label">Ticket tier</p>
-            <div class="tiers">
-                <?php foreach ($prices as $key => $price): ?>
-                <label class="tier">
-                    <input type="radio" name="tier" value="<?= e($key) ?>" <?= $tier === $key ? 'checked' : '' ?>>
-                    <span>
-                        <b><?= e($tiers[$key]['label']) ?></b> - <?= e(peso($price)) ?><br>
-                        <small><?= e($tiers[$key]['perks']) ?></small>
-                    </span>
-                </label>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="badge-upload">
-                <label for="badge-photo">Badge photo</label>
-                <span class="field-hint" id="badge-hint">JPG, PNG or WebP, max 2 MB</span>
-                <input id="badge-photo" aria-describedby="badge-hint" type="file" name="badge_photo" accept=".jpg,.jpeg,.png,.webp">
-                <?php if (is_array($temp_badge) && isset($temp_badge['filename'], $temp_badge['original_name']) && basename($temp_badge['filename']) === $temp_badge['filename'] && is_file('uploads/temp_badges/' . $temp_badge['filename'])): ?>
-                <input type="hidden" name="temp_badge" value="<?= e($temp_badge['filename']) ?>">
-                <p class="badge-attached"><span aria-hidden="true">&#10003;</span> Photo already attached: <strong><?= e($temp_badge['original_name']) ?></strong></p>
+                </optgroup>
                 <?php endif; ?>
+                <?php endforeach; ?>
+            </select>
+
+            <label for="tier-id">Ticket tier</label>
+            <select id="tier-id" name="tier_id" required>
+                <option value="" data-price="0">Choose a ticket tier</option>
+                <?php foreach ($tiers as $tier): ?>
+                <option value="<?= (int) $tier['tier_id'] ?>" data-price="<?= (float) $tier['price'] ?>" <?= $form['tier_id'] === (string) $tier['tier_id'] ? 'selected' : '' ?>>
+                    <?= $escape((string) $tier['label']) ?> - <?= $escape($registration->formatPeso((float) $tier['price'])) ?> (<?= $escape((string) $tier['perks']) ?>)
+                </option>
+                <?php endforeach; ?>
+            </select>
+
+            <div class="form-row">
+                <div>
+                    <label for="age">Age</label>
+                    <input id="age" type="number" name="age" value="<?= $escape($form['age']) ?>" min="13" max="120" required>
+                </div>
+                <div>
+                    <label for="qty">Number of tickets</label>
+                    <input id="qty" type="number" name="qty" value="<?= $escape($form['qty']) ?>" min="1" max="10" required>
+                </div>
             </div>
 
-            <div class="form-submit">
-                <label class="agree">
-                    <input type="checkbox" name="agree" value="yes" <?= $agree === 'yes' ? 'checked' : '' ?>>
-                    I accept the event terms.
-                </label>
+            <p id="live-total" class="live-total" aria-live="polite">Estimated total: PHP 0.00</p>
 
-                <button type="submit" class="btn-primary">Get my ticket</button>
-            </div>
+            <label for="badge-photo">Badge photo</label>
+            <span class="field-hint">JPG, PNG or WebP, max 2 MB</span>
+            <input id="badge-photo" type="file" name="badge_photo" accept=".jpg,.jpeg,.png,.webp" required>
+            <img id="badge-photo-preview" class="badge-preview" alt="Selected badge photo preview" hidden>
+
+            <button type="submit" class="btn-primary">Confirm booking</button>
         </form>
-    </section>
-
-
-    <!-- ATTENDEE LIST -->
-    <section class="box">
-        <div class="attendees-heading">
-            <h2 class="attendees-title">
-                Attendees
-                <span class="attendee-count"><?= $attendee_count ?></span>
-            </h2>
-
-            <nav class="sort-controls" aria-label="Sort attendees">
-                <a class="sort-pill <?= $sort === 'desc' ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-gray-600 border-gray-200 hover:bg-pink-50' ?>" href="?sort=desc" <?= $sort === 'desc' ? 'aria-current="true"' : '' ?>>Highest total</a>
-                <a class="sort-pill <?= $sort === 'asc' ? 'bg-pink-600 text-white border-pink-600' : 'bg-white text-gray-600 border-gray-200 hover:bg-pink-50' ?>" href="?sort=asc" <?= $sort === 'asc' ? 'aria-current="true"' : '' ?>>Lowest total</a>
-            </nav>
-        </div>
-
-        <?php if (empty($people)): ?>
-            <p>No one has registered yet.</p>
-        <?php else: ?>
-            <div class="table-wrap">
-                <table class="attendee-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Event</th>
-                            <th scope="col">Date</th>
-                            <th scope="col">Tier</th>
-                            <th scope="col">Ticket code</th>
-                            <th scope="col" class="num">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($people as $number => $person): ?>
-                        <tr>
-                            <td><?= $number + 1 ?></td>
-                            <td>
-                                <span class="who">
-                                    <?php if (!empty($person['photo'])): ?>
-                                    <img src="uploads/<?= e($person['photo']) ?>" alt="Badge photo of <?= e($person['name']) ?>">
-                                    <?php endif; ?>
-                                    <span><?= e($person['name']) ?></span>
-                                </span>
-                            </td>
-                            <td>
-                                <?= e($person['event_name'] ?? ($events[$person['event']]['name'] ?? $person['event'])) ?>
-                                <?php if (!empty($person['event_guest'])): ?><small>Guest: <?= e($person['event_guest']) ?></small><?php endif; ?>
-                            </td>
-                            <td><?= e($person['event_date'] ?? ($events[$person['event']]['date'] ?? '')) ?></td>
-                            <td><?= e($tiers[$person['tier']]['label']) ?> &times; <?= (int) $person['qty'] ?></td>
-                            <td><span class="code"><?= e($person['id']) ?></span></td>
-                            <td class="num">
-                                <b><?= e(peso($person['total'])) ?></b>
-                                <small class="attendee-status"><?= e(get_level($person['total'])) ?></small>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
         <?php endif; ?>
     </section>
 
+    <section class="box" id="my-tickets">
+        <div class="section-head">
+            <h2 class="section-title">My tickets &amp; digital badges</h2>
+            <p class="section-sub">Bookings below are private to your account.</p>
+        </div>
+
+        <?php if ($bookings === []): ?>
+        <p>You don't have any tickets yet. Choose an event above to get started.</p>
+        <?php else: ?>
+        <div class="ticket-list">
+            <?php foreach ($bookings as $booking): ?>
+            <article class="ticket-card">
+                <img class="digital-badge" src="uploads/<?= $escape((string) $booking['photo']) ?>" alt="Digital event badge for <?= $escape((string) $booking['event_name']) ?>">
+                <div class="ticket-details">
+                    <p class="code"><?= $escape((string) $booking['ticket_code']) ?></p>
+                    <h3><?= $escape((string) $booking['event_name']) ?></h3>
+                    <p><?= $escape((string) $booking['day_label']) ?> - <?= $escape((string) $booking['event_date']) ?></p>
+                    <?php if ($booking['guest'] !== ''): ?>
+                    <p>Guest: <?= $escape((string) $booking['guest']) ?></p>
+                    <?php endif; ?>
+                    <p><?= $escape((string) $booking['tier_label']) ?> &times; <?= (int) $booking['qty'] ?></p>
+                    <p>Total: <?= $escape($registration->formatPeso((float) $booking['total'])) ?></p>
+                    <p class="attendee-status">Status: <?= $escape((string) $booking['status']) ?></p>
+                </div>
+            </article>
+            <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+    </section>
 </main>
-<script>
-const eventSelect = document.querySelector('select[name="event"]');
-const eventDateGroups = document.querySelectorAll('[data-event-date-group]');
-const sortControls = document.querySelector('.sort-controls');
-const attendeeTableBody = document.querySelector('.attendee-table tbody');
 
-eventSelect.addEventListener('change', () => {
-    eventDateGroups.forEach((group) => {
-        const isSelectedEvent = group.dataset.eventDateGroup === eventSelect.value;
-        group.hidden = !isSelectedEvent;
-
-        if (!isSelectedEvent) {
-            group.querySelectorAll('input[name="event_date"]').forEach((radio) => {
-                radio.checked = false;
-            });
-        }
-    });
-});
-
-sortControls.addEventListener('click', async (event) => {
-    const link = event.target.closest('a[href]');
-    if (!link || !sortControls.contains(link)) {
-        return;
-    }
-
-    event.preventDefault();
-
-    try {
-        const response = await fetch(link.href);
-        if (!response.ok) {
-            throw new Error('Could not sort attendees.');
-        }
-
-        const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const updatedTableBody = responseDocument.querySelector('.attendee-table tbody');
-        if (attendeeTableBody && updatedTableBody) {
-            attendeeTableBody.replaceChildren(
-                ...Array.from(updatedTableBody.childNodes, (node) => document.importNode(node, true))
-            );
-        } else if (attendeeTableBody || updatedTableBody) {
-            throw new Error('The attendee table response was incomplete.');
-        }
-
-        const selectedSort = new URL(link.href).searchParams.get('sort');
-        sortControls.querySelectorAll('a[href]').forEach((sortLink) => {
-            const sort = new URL(sortLink.href).searchParams.get('sort');
-            const responseLink = Array.from(responseDocument.querySelectorAll('.sort-controls a[href]'))
-                .find((candidate) => new URL(candidate.href).searchParams.get('sort') === sort);
-
-            if (sort === selectedSort && responseLink) {
-                sortLink.className = responseLink.className;
-                sortLink.setAttribute('aria-current', 'true');
-            } else {
-                sortLink.removeAttribute('aria-current');
-                if (responseLink) {
-                    sortLink.className = responseLink.className;
-                }
-            }
-        });
-    } catch (error) {
-        window.location.assign(link.href);
-    }
-});
-</script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>

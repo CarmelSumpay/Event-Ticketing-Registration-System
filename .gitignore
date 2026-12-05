@@ -1,0 +1,10 @@
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.webp
+uploads/temp_badges/*.jpg
+uploads/temp_badges/*.jpeg
+uploads/temp_badges/*.png
+uploads/temp_badges/*.webp
+config/db.php
+.DS_Store

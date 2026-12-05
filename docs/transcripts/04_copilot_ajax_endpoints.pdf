@@ -1,0 +1,176 @@
+User: Using `#file:classes/Database.php`, `#file:classes/User.php`, `#file:classes/Registration.php`, and `#file:assets/app.js`, implement our asynchronous jQuery AJAX + JSON layer without breaking existing client-side live total/preview features:
+
+1. `api/filter_attendees.php`:
+   - Set `header('Content-Type: application/json; charset=utf-8');`.
+   - Enforce Admin RBAC using `User::isAdmin()` — if not logged in as admin, return HTTP `403` with `json_encode(['success' => false, 'message' => 'Unauthorized'])` and `exit;`.
+   - Accept optional `GET` parameters: `sort` (`ASC` or `DESC`), `search` (string), and `event_id` (nullable int).
+   - Call `Registration::getAttendees($sort, $search, $eventId)`, enrich each row with formatted helper fields (`formatted_total`, `spend_level`, `group_type`), and output `json_encode(['success' => true, 'count' => count($rows), 'attendees' => $rows])`.
+
+2. `api/update_status.php`:
+   - Set `header('Content-Type: application/json; charset=utf-8');`.
+   - Enforce `POST` method and `User::isAdmin()` (returning HTTP `403`/`405` JSON error on failure).
+   - Read `reg_id` (int) and `status` (string), call `Registration::updateStatus($regId, $status)`, and return `json_encode(['success' => $updated, 'reg_id' => $regId, 'status' => $status])`.
+
+3. `assets/app.js`:
+   - Keep existing jQuery enhancements (live ticket total calculator, badge image preview, and event-to-schedule dynamic dropdown filtering).
+   - Add jQuery `$.ajax()` handlers for the Admin portal (`admin/dashboard.php`):
+     - Live search input (`#adminSearch`), event filter (`#adminEventFilter`), and sort order (`#adminSort`) calling `../api/filter_attendees.php` (`dataType: 'json'`) to re-render the `#attendeeTableBody` rows dynamically without reloading the page.
+     - Status change dropdown/button (`.status-select`) sending a `POST` `$.ajax()` request to `../api/update_status.php` (`dataType: 'json'`) with visual feedback badge updates.
+
+Copilot: I’ll inspect the existing PHP data helpers, dashboard markup, and JS patterns first, then implement the endpoints and AJAX behavior to match them.
+
+Requested chat rename
+Completed with input: {
+  "title": "Add AJAX attendee filtering",
+  "automatic": true
+}
+
+Ran terminal command: git status --short; Get-ChildItem -Force; Get-ChildItem -Recurse -File api,classes,assets | Select-Object -ExpandProperty FullName
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Database.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\User.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Registration.php"
+}
+
+"Read" failed
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\assets\\app.js"
+}
+Tool execution failed: Path does not exist
+
+Search for `adminSearch|adminEventFilter|adminSort|attendeeTableBody|status-select|format...`
+
+The requested JavaScript file and API scripts aren’t present yet; this repository renders pages through shared templates. I’m checking the dashboard’s actual HTML and bootstrapping conventions so the new handlers fit existing markup and don’t interfere with current live previews/calculations.
+
+Read [](), lines 1 to 340
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\templates\\page.php",
+  "view_range": [
+    1,
+    340
+  ]
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\includes\\data.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\includes\\functions.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\index.php"
+}
+
+Read [](), lines 1 to 300
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\assets\\style.css",
+  "view_range": [
+    1,
+    300
+  ]
+}
+
+Search for `<script|jquery|admin|attendee-table|adminSearch|status|total|schedule|badge`
+
+Read [](), lines 1 to 70
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\User.php",
+  "view_range": [
+    1,
+    70
+  ]
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\classes\\Event.php"
+}
+
+Read []()
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\database\\schema.sql"
+}
+
+Search for `Database\(|new User|new Registration|require.*classes|register|ticket total|p...`
+
+Ran terminal command: php -l classes\User.php; php -l classes\Registration.php; php -l classes\Database.php; Get-ChildItem -Recurse -File -Filter *.js | Select-Object -ExpandProperty FullName; Get-ChildItem -Force admin
+Tool execution failed with exit code 1
+
+I found a parse error in `User.php`’s `register()` declaration that prevents any API from loading the required `User` class, so I’ll make the minimal signature repair alongside the endpoints. I’ll externalize the current page’s schedule/sort behavior into `app.js`, preserve the live calculator and photo-preview behavior, and add guarded admin handlers that activate when those controls are present.
+
+Edit []()
+
+"Apply Patch" failed
+Completed with input: {"path":"C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\api\\update_status.php"}
+Tool execution failed: Error: Failed to find expected lines in C:\MAMP\htdocs\Event-Ticketing-Registration-System\templates\page.php:
+                    <input type="radio" name="tier" value="<?= e($key) ?>" <?= $tier === $key ? 'checked' : '' ?>>
+
+The API files and `User.php` repair are in place. The template patch didn’t match its actual tier markup, so no template or JavaScript changes were applied; I’m rereading only those sections and will reapply against the exact lines.
+
+Read [](), lines 140 to 290
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\templates\\page.php",
+  "view_range": [
+    140,
+    290
+  ]
+}
+
+Ran terminal command: git --no-pager diff -- classes\User.php; git status --short;
+
+Read [](), lines 270 to 330
+Completed with input: {
+  "path": "C:\\MAMP\\htdocs\\Event-Ticketing-Registration-System\\templates\\page.php",
+  "view_range": [
+    270,
+    330
+  ]
+}
+
+Edit []()
+
+Edit []()
+
+The shared template now loads `app.js`, and its existing schedule/date filtering and sort behavior are retained. The API responses and client rendering are implemented; I’m validating PHP/JS syntax and reviewing the exact diff next. The repository has no `admin/dashboard.php`, so the admin handlers are ready for that page’s controls but the page itself cannot be wired from the existing files.
+
+Ran terminal command: $php = 'C:\MAMP\bin\php\php8.3.1\php.exe'; if (Test-Path $php) { & $php -l classes\User.php; & $php -l api\filter_attendees.php; & $php -l api\update_status.php; & $php -l classes\Registration.php; & $php -l templates\page.php } else { Write-Output 'MAMP PHP executable not found'; }; node --check assets\app.js
+
+Ran terminal command: git --no-pager diff --check; git --no-pager diff -- classes\User.php templates\page.php api\filter_attendees.php api\update_status.php assets\app.js; git status --short
+
+All changed PHP files lint clean, and the JavaScript passes Node syntax validation. I’m running one final method-guard smoke test for the status endpoint; I’ll also clearly note that the referenced dashboard file is absent from this checkout.
+
+Ran terminal command: $php = 'C:\MAMP\bin\php\php8.3.1\php.exe'; & $php -r '$_SERVER["REQUEST_METHOD"] = "GET"; include "api/update_status.php";' ; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git --no-pager diff --check
+Tool execution failed with exit code 255
+
+The smoke-test command itself had unnecessary escaping that made PHP interpret the request key as a constant; the source lint checks remain clean. I’m correcting the CLI quoting and rerunning that check.
+
+Ran terminal command: $php = 'C:\MAMP\bin\php\php8.3.1\php.exe'; & $php -r '$_SERVER["REQUEST_METHOD"] = "GET"; include "api/update_status.php";'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git --no-pager diff --check
+Tool execution failed with exit code 255
+
+Ran terminal command: $php = 'C:\MAMP\bin\php\php8.3.1\php.exe'; $code = '$_SERVER["REQUEST_METHOD"] = "GET"; include "api/update_status.php";'; Write-Output $code; & $php -r $code; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git --no-pager diff --check
+Tool execution failed with exit code 255
+
+Ran terminal command: $php = 'C:\MAMP\bin\php\php8.3.1\php.exe'; $code = '$_SERVER[''REQUEST_METHOD''] = ''GET''; include ''api/update_status.php'';'; & $php -r $code; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git --no-pager diff --check
+
+Implemented the JSON endpoints in [filter_attendees.php]() and [update_status.php](), with admin checks, filtering, helper fields, and status updates.
+
+Added [app.js]() for the admin AJAX handlers and existing total, badge-preview, schedule-filtering, and attendee-sort behavior. Updated [page.php]() to load jQuery and the script. Also repaired the invalid `register()` declaration in [User.php](), which prevented the class from loading.
+
+**Validation passed:** PHP lint, JavaScript syntax check, `git diff --check`, and a smoke test confirming the status endpoint returns the expected 405 JSON response.
+
+**Note:** This checkout doesn’t contain `admin/dashboard.php`. The AJAX handlers target its specified control IDs and relative API paths, but that page must load jQuery and `app.js` and provide those controls for the admin UI behavior to run.
