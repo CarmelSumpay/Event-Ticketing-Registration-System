@@ -251,4 +251,8 @@
             $select.prop('disabled', false);
         });
     });
+
+    if ($('#attendeeTableBody').length) {
+        filterAttendees();
+    }
 }(window.jQuery));
