@@ -129,7 +129,6 @@ class Event
             'name' => $name,
             'day_label' => $dayLabel,
             'event_date' => $eventDate,
-            'guest' => $guest,
         ] as $field => $value) {
             if ($value === '') {
                 $errors[$field] = ucfirst(str_replace('_', ' ', $field)) . ' is required.';

@@ -298,10 +298,11 @@ class Registration
                     COUNT(r.reg_id) AS registration_count,
                     COALESCE(SUM(r.qty), 0) AS tickets_sold,
                     COALESCE(SUM(r.total), 0) AS revenue
-             FROM registrations r
-             INNER JOIN users u ON u.user_id = r.user_id
-             GROUP BY COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified')
-             ORDER BY gender"
+            FROM registrations r
+            INNER JOIN users u ON u.user_id = r.user_id
+            WHERE r.status != 'cancelled'
+            GROUP BY COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified')
+            ORDER BY revenue DESC, gender ASC"
         );
         $byGenderStatement->bind_result($gender, $registrationCount, $ticketsSold, $revenue);
         $byGender = [];
@@ -316,14 +317,15 @@ class Registration
         $byGenderStatement->close();
 
         $byTierStatement = $this->database->executePrepared(
-            'SELECT t.label AS tier_label,
+            "SELECT t.label AS tier_label,
                     COUNT(r.reg_id) AS registration_count,
                     COALESCE(SUM(r.qty), 0) AS tickets_sold,
                     COALESCE(SUM(r.total), 0) AS revenue
-             FROM registrations r
-             INNER JOIN ticket_tiers t ON t.tier_id = r.tier_id
-             GROUP BY t.label
-             ORDER BY t.label'
+            FROM registrations r
+            INNER JOIN ticket_tiers t ON t.tier_id = r.tier_id
+            WHERE r.status != 'cancelled'
+            GROUP BY t.label
+            ORDER BY revenue DESC"
         );
         $byTierStatement->bind_result($tierLabel, $registrationCount, $ticketsSold, $revenue);
         $byTier = [];
@@ -337,7 +339,37 @@ class Registration
         }
         $byTierStatement->close();
 
-        return ['by_gender' => $byGender, 'by_tier' => $byTier];
+        $crossStatement = $this->database->executePrepared(
+            "SELECT COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified') AS gender,
+                    t.label AS tier_label,
+                    COUNT(r.reg_id) AS registration_count,
+                    COALESCE(SUM(r.qty), 0) AS tickets_sold,
+                    COALESCE(SUM(r.total), 0) AS revenue
+            FROM registrations r
+            INNER JOIN users u ON u.user_id = r.user_id
+            INNER JOIN ticket_tiers t ON t.tier_id = r.tier_id
+            WHERE r.status != 'cancelled'
+            GROUP BY COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified'), t.label
+            ORDER BY gender ASC, revenue DESC"
+        );
+        $crossStatement->bind_result($gender, $tierLabel, $registrationCount, $ticketsSold, $revenue);
+        $byGenderAndTier = [];
+        while ($crossStatement->fetch()) {
+            $byGenderAndTier[] = [
+                'gender' => $gender,
+                'tier_label' => $tierLabel,
+                'registration_count' => (int) $registrationCount,
+                'tickets_sold' => (int) $ticketsSold,
+                'revenue' => (float) $revenue,
+            ];
+        }
+        $crossStatement->close();
+
+        return [
+            'by_gender' => $byGender,
+            'by_tier' => $byTier,
+            'by_gender_and_tier' => $byGenderAndTier,
+        ];
     }
 
     public function updateStatus(int $regId, string $status): bool

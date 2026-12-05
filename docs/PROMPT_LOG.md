@@ -10,7 +10,8 @@
 | Step | Target File / Module | AI Tool | Architectural Focus & Constraints Given | Verified By |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | `database/schema.sql` | GitHub Copilot | Normalized 5-table InnoDB schema with Primary/Foreign Keys, GAD Option B columns (`gender`, `pronouns`), Admin Event CRUD support (`is_active`), and seed data (SQL-only constraint). | [Your Name] |
-
+| 2 | `classes/Database.php`, `classes/User.php` | GitHub Copilot | PHP 8+ OOP encapsulation (`private` DB credentials), centralized `executePrepared()` helper, `password_hash()`/`password_verify()`, `session_regenerate_id(true)`, and RBAC guards (`requireLogin`, `requireAdmin`). | [Your Name] |
+| 3 | `classes/Event.php`, `classes/Registration.php` | GitHub Copilot | Admin Event/Schedule CRUD with `ON DELETE RESTRICT` handling, server-side price lookup, `finfo_file()` MIME upload validation, whitelisted `ORDER BY`, and SQL `GROUP BY` GAD analytics. | [Your Name] |
 ---
 
 ## Detailed Iteration Records
@@ -28,3 +29,31 @@
 - **Verification & Outcome:**
   - Verified all 5 `CREATE TABLE` statements and foreign key constraints in phpMyAdmin (`gatepass_db`).
   - Confirmed seed `INSERT` statements populated the 4 Bicol events, 8 schedule dates, 3 ticket tiers, and 1 default administrator account.
+
+  ### Iteration 2: OOP Database Layer, Secure Authentication & RBAC
+- **AI Tool Used:** GitHub Copilot Chat (VS Code — New Session)
+- **Target Files:** `classes/Database.php`, `classes/User.php`
+- **Transcript Reference:** `docs/transcripts/02_copilot_database_and_user_auth.pdf`
+- **Prompt Strategy & Constraints Applied:**
+  Started a fresh Copilot session to isolate the data-access and authentication layer from the SQL schema step, enforcing strict security and OOP constraints:
+  1. **Strict Typing & Encapsulation:** Required `declare(strict_types=1);` and `private` visibility for `$host`, `$dbName`, `$username`, `$password`, and `$conn` inside `Database.php` so raw credentials cannot be accessed outside the class.
+  2. **Centralized Prepared Statements:** Enforced a reusable `executePrepared()` wrapper using `prepare()`, `bind_param()`, and `execute()` to eliminate raw SQL concatenation across all user queries.
+  3. **Password & Session Hardening:** Specified `password_hash(..., PASSWORD_DEFAULT)` on registration, `password_verify()` on login, `session_regenerate_id(true)` to prevent session fixation, and explicit `exit;` calls inside `requireLogin()` and `requireAdmin()`.
+  4. **Separation of Concerns:** Prohibited HTML output inside both classes, requiring structured `['success' => bool, 'errors' => array]` return payloads instead.
+- **Verification & Outcome:**
+  - Verified `Database.php` connects cleanly to `gatepass_db` using `utf8mb4` without leaking credentials on error.
+  - Audited `User.php` and caught missing email lowercase normalization and empty-string handling on optional GAD fields (`gender`, `pronouns`), logging and fixing both in `docs/AI_AUDIT_LOG.md` (Entry 1).
+
+
+### Iteration 3: Admin Event CRUD, Server-Side Ticket Booking & GAD Disaggregated Analytics
+- **AI Tool Used:** GitHub Copilot Chat (VS Code — New Session)
+- **Target Files:** `classes/Event.php`, `classes/Registration.php`
+- **Transcript Reference:** `docs/transcripts/03_copilot_event_and_registration.pdf`
+- **Prompt Strategy & Constraints Applied:**
+  Started a new Copilot session referencing `#file:database/schema.sql`, `#file:classes/Database.php`, and `#file:includes/functions.php` to enforce OOP modularity, transaction safety, and strict input/output boundaries:
+  1. **Admin Event & Schedule CRUD (`Event.php`):** Required transactional `INSERT`/`UPDATE` across `events` and `event_schedules`, plus graceful `mysqli_sql_exception` handling (`SQLSTATE` / error code `1451`) when `ON DELETE RESTRICT` prevents deleting events with existing ticket sales.
+  2. **Zero-Trust Booking & Upload Security (`Registration.php`):** Required querying ticket tier prices directly from MySQL (never trusting client-submitted totals), inspecting uploaded badge photos via `finfo_file()` MIME detection (JPG/PNG/WebP, max 2 MB), and generating sequential `TKT-XXX` codes inside a database transaction with file rollback on failure.
+  3. **SQL Injection Prevention & GAD Reporting:** Enforced a strict `ASC`/`DESC` whitelist before interpolating `ORDER BY` in `getAttendees()`, and specified `GROUP BY` queries using `COALESCE(NULLIF(TRIM(u.gender), ''), 'Unspecified')` for the Admin GAD Option A dashboard.
+- **Verification & Outcome:**
+  - Verified all SQL operations route through `$this->database->executePrepared()`.
+  - Audited both classes and caught two logic bugs—mandatory guest speaker validation blocking speaker-less events and cancelled tickets inflating GAD revenue totals—documenting and fixing both in `docs/AI_AUDIT_LOG.md` (Entry 2).
