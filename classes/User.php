@@ -9,13 +9,16 @@ class User
     }
 
     public function register(
+        string $fullName,
+        string $email,
+        string $password,
+        ?string $gender = null,
+        ?string $pronouns = null
+    ): array {
         $fullName = trim($fullName);
         $email = strtolower(trim($email));
         $gender = ($gender !== null && trim($gender) !== '') ? trim($gender) : null;
         $pronouns = ($pronouns !== null && trim($pronouns) !== '') ? trim($pronouns) : null;
-    ): array {
-        $fullName = trim($fullName);
-        $email = trim($email);
         $errors = [];
 
         $nameLength = preg_match_all('/./us', $fullName);

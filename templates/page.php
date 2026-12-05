@@ -141,7 +141,7 @@
             <div class="tiers">
                 <?php foreach ($prices as $key => $price): ?>
                 <label class="tier">
-                    <input type="radio" name="tier" value="<?= e($key) ?>" <?= $tier === $key ? 'checked' : '' ?>>
+                    <input type="radio" name="tier" value="<?= e($key) ?>" data-price="<?= (float) $price ?>" <?= $tier === $key ? 'checked' : '' ?>>
                     <span>
                         <b><?= e($tiers[$key]['label']) ?></b> - <?= e(peso($price)) ?><br>
                         <small><?= e($tiers[$key]['perks']) ?></small>
@@ -149,11 +149,13 @@
                 </label>
                 <?php endforeach; ?>
             </div>
+            <p id="live-total" aria-live="polite">Estimated total: <?= e(peso((float) ($tiers[$tier]['price'] ?? 0) * (int) $qty)) ?></p>
 
             <div class="badge-upload">
                 <label for="badge-photo">Badge photo</label>
                 <span class="field-hint" id="badge-hint">JPG, PNG or WebP, max 2 MB</span>
                 <input id="badge-photo" aria-describedby="badge-hint" type="file" name="badge_photo" accept=".jpg,.jpeg,.png,.webp">
+                <img id="badge-photo-preview" alt="Badge photo preview" hidden>
                 <?php if (is_array($temp_badge) && isset($temp_badge['filename'], $temp_badge['original_name']) && basename($temp_badge['filename']) === $temp_badge['filename'] && is_file('uploads/temp_badges/' . $temp_badge['filename'])): ?>
                 <input type="hidden" name="temp_badge" value="<?= e($temp_badge['filename']) ?>">
                 <p class="badge-attached"><span aria-hidden="true">&#10003;</span> Photo already attached: <strong><?= e($temp_badge['original_name']) ?></strong></p>
@@ -234,69 +236,7 @@
     </section>
 
 </main>
-<script>
-const eventSelect = document.querySelector('select[name="event"]');
-const eventDateGroups = document.querySelectorAll('[data-event-date-group]');
-const sortControls = document.querySelector('.sort-controls');
-const attendeeTableBody = document.querySelector('.attendee-table tbody');
-
-eventSelect.addEventListener('change', () => {
-    eventDateGroups.forEach((group) => {
-        const isSelectedEvent = group.dataset.eventDateGroup === eventSelect.value;
-        group.hidden = !isSelectedEvent;
-
-        if (!isSelectedEvent) {
-            group.querySelectorAll('input[name="event_date"]').forEach((radio) => {
-                radio.checked = false;
-            });
-        }
-    });
-});
-
-sortControls.addEventListener('click', async (event) => {
-    const link = event.target.closest('a[href]');
-    if (!link || !sortControls.contains(link)) {
-        return;
-    }
-
-    event.preventDefault();
-
-    try {
-        const response = await fetch(link.href);
-        if (!response.ok) {
-            throw new Error('Could not sort attendees.');
-        }
-
-        const responseDocument = new DOMParser().parseFromString(await response.text(), 'text/html');
-        const updatedTableBody = responseDocument.querySelector('.attendee-table tbody');
-        if (attendeeTableBody && updatedTableBody) {
-            attendeeTableBody.replaceChildren(
-                ...Array.from(updatedTableBody.childNodes, (node) => document.importNode(node, true))
-            );
-        } else if (attendeeTableBody || updatedTableBody) {
-            throw new Error('The attendee table response was incomplete.');
-        }
-
-        const selectedSort = new URL(link.href).searchParams.get('sort');
-        sortControls.querySelectorAll('a[href]').forEach((sortLink) => {
-            const sort = new URL(sortLink.href).searchParams.get('sort');
-            const responseLink = Array.from(responseDocument.querySelectorAll('.sort-controls a[href]'))
-                .find((candidate) => new URL(candidate.href).searchParams.get('sort') === sort);
-
-            if (sort === selectedSort && responseLink) {
-                sortLink.className = responseLink.className;
-                sortLink.setAttribute('aria-current', 'true');
-            } else {
-                sortLink.removeAttribute('aria-current');
-                if (responseLink) {
-                    sortLink.className = responseLink.className;
-                }
-            }
-        });
-    } catch (error) {
-        window.location.assign(link.href);
-    }
-});
-</script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>
