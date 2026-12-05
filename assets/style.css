@@ -775,6 +775,310 @@ button:focus-visible {
     .site-nav .nav-cta:hover { transform: none; }
 }
 
+/* ==========================================================
+   Attendee home (index.php / templates/page.php) polish.
+   Scoped with #book / #my-tickets / .site-nav so it wins over the
+   older rules further down without touching them.
+   ========================================================== */
+
+/* 1. Header: name + Logout */
+.site-nav .user-greeting {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--text);
+    font-size: 15px;
+}
+.site-nav .nav-logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--pink-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.site-nav .nav-logout-icon { flex: none; }
+.site-nav .nav-logout:hover {
+    border-color: var(--pink-dark);
+    background: #fff;
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
+}
+.site-nav .nav-logout:active { background: var(--soft); box-shadow: none; }
+.site-nav .nav-logout:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+
+/* 2. Booking form rhythm: label sits close to its own control,
+   generous space before the next field. */
+#book form > label,
+#book .form-row label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+#book form > select,
+#book form > input[type=file],
+#book .form-row input[type=number] {
+    margin: 0 0 22px;
+}
+#book .form-row { gap: 0 20px; }
+#book .form-row input[type=number] { min-height: 50px; }
+#book form > label + .field-hint { margin: -4px 0 10px; }
+
+#book .live-total {
+    display: flex;
+    align-items: center;
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--pink-dark);
+    border-radius: 14px;
+    background: #fff8fb;
+    color: var(--pink-dark);
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#book form > input[type=file] { padding: 9px 12px; cursor: pointer; }
+#book form > input[type=file]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+#book form > input[type=file]::file-selector-button:hover { background: var(--line); }
+#book .btn-primary { margin-top: 6px; }
+
+/* 3. Native <select> with a cleaner face */
+#book select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+ 
+50px;
+    padding: 12px 46px 12px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 18px 18px;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+#book select:hover { border-color: #f472b6; background-color: #fffafc; }
+#book select:focus { outline: none; }
+#book select:focus-visible,
+#book select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent; /* keeps a ring in Windows high-contrast mode */
+}
+#book select:invalid { color: var(--muted); font-weight: 500; }
+#book select option { color: var(--text); font-weight: 500; }
+#book select optgroup { color: var(--pink-dark); font-weight: 700; }
+
+/* 4. Badge photo preview card (hidden until a photo is chosen) */
+#book .badge-preview-frame {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: -8px 0 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff8fb 0%, #ffeef6 100%);
+}
+#book .badge-preview-frame:has(> .badge-preview[hidden]) { display: none; }
+#book .badge-preview[hidden] { display: none; }
+#book .badge-preview {
+    display: block;
+    flex: none;
+    width: 96px;
+    height: 96px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    background: var(--soft);
+    box-shadow: 0 0 0 2px var(--pink), 0 8px 18px rgba(190, 24, 93, 0.18);
+}
+#book .badge-preview-caption {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* 5. My tickets: stub + details ticket layout */
+#my-tickets .ticket-list { gap: 18px; }
+#my-tickets .ticket-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(74, 23, 69, 0.07);
+}
+#my-tickets .ticket-stub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 20px 16px;
+    background: linear-gradient(160deg, #fce7f3 0%, #fbcfe8 100%);
+    border-right: 2px dashed #f472b6;
+}
+/* perforation notches */
+#my-tickets .ticket-stub::before,
+#my-tickets .ticket-stub::after {
+    content: "";
+    position: absolute;
+    right: -11px;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+}
+#my-tickets .ticket-stub::before { top: -11px; }
+#my-tickets .ticket-stub::after { bottom: -11px; }
+#my-tickets .digital-badge {
+    display: block;
+    width: 104px;
+    height: 104px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--soft);
+    box-shadow: 0 0 0 2px var(--pink-dark), 0 8px 18px rgba(190, 24, 93, 0.22);
+}
+#my-tickets .ticket-details { padding: 18px 22px 20px; min-width: 0; }
+#my-tickets .ticket-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+#my-tickets .ticket-details p { margin: 0; }
+#my-tickets .code {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    word-break: break-all;
+}
+#my-tickets .ticket-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 700;
+}
+#my-tickets .ticket-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+#my-tickets .ticket-status.is-confirmed { background: #e9f8ee; color: #176536; }
+#my-tickets .ticket-status.is-checked_in { background: #f3e8ff; color: #6b21a8; }
+#my-tickets .ticket-status.is-cancelled { background: #f1edf0; color: #65525d; }
+#my-tickets .ticket-details h3 {
+    margin: 12px 0 14px;
+    color: var(--pink-dark);
+    font-size: 20px;
+    line-height: 1.25;
+}
+#my-tickets .ticket-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px 20px;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--soft);
+}
+#my-tickets .ticket-meta dt {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+#my-tickets .ticket-meta dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+#my-tickets .ticket-total dd {
+    color: var(--pink-dark);
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+    #my-tickets .ticket-card { grid-template-columns: 1fr; }
+    #my-tickets .ticket-stub {
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 2px dashed #f472b6;
+    }
+    #my-tickets .ticket-stub::before,
+    #my-tickets .ticket-stub::after { top: auto; right: auto; bottom: -11px; }
+    #my-tickets .ticket-stub::before { left: -11px; }
+    #my-tickets .ticket-stub::after { right: -11px; }
+    #my-tickets .ticket-details { padding: 16px 18px 18px; }
+    #my-tickets .ticket-meta { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 380px) {
+    #my-tickets .ticket-meta { grid-template-columns: 1fr; }
+    .site-nav .nav-logout { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-nav .nav-logout, #book select,
+    #book form > input[type=file]::file-selector-button { transition: none; }
+}
+
 /* Sort controls as a segmented control */
 .sort-controls {
     gap: 4px;
