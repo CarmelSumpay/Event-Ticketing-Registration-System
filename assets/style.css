@@ -378,9 +378,8 @@ button:active {
 }
 .receipt table { 
     margin-left: auto; 
-    min-width: 230px; 
-    border-collapse: 
-    collapse; 
+    min-width: 230px;
+    border-collapse: collapse;
 }
 .receipt td { 
     padding: 3px 0; 
@@ -700,9 +699,7 @@ button:focus-visible {
     outline-offset: 2px;
 }
 
-/* Auth pages: secondary "Register" CTA + card footer prompt.
-   Kept above the end of the file on purpose: the tail of this stylesheet
-   currently sits inside an unclosed @media block (unresolved merge markers). */
+/* Auth pages: secondary "Register" CTA + card footer prompt. */
 .site-nav .nav-cta {
     display: inline-flex;
     align-items: center;
@@ -890,8 +887,8 @@ button:focus-visible {
 #book select {
     -webkit-appearance: none;
     -moz-appearance: none;
- 
-50px;
+    appearance: none;
+    min-height: 50px;
     padding: 12px 46px 12px 16px;
     border: 2px solid #cbd5e1;
     border-radius: 14px;
@@ -1654,9 +1651,9 @@ main.admin-main {
 }
 .attendee-table { 
     width: 100%; 
-    min-width: 760px; 
-    border-collapse: 
-    collapse; font-size: 14px; 
+    min-width: 760px;
+    border-collapse: collapse;
+    font-size: 14px;
 }
 .attendee-table th {
     padding: 12px 14px;
@@ -1667,15 +1664,45 @@ main.admin-main {
     text-align: left;
     white-space: nowrap;
 }
-<<<<<<< HEAD
-.attendee-table td { padding: 12px 14px; border-top: 1px solid var(--soft); vertical-align: middle; }
-.attendee-table tbody tr:hover { background: #fff8fb; }
-.attendee-table .num { text-align: right; white-space: nowrap; }
-.attendee-table td small { display: block; margin-top: 2px; }
-.attendee-table td .attendee-status { display: inline-block; margin-top: 4px; }
-.attendee-table .code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: var(--pink-dark); }
-.who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-.who img { width: 36px; height: 36px; border: 2px solid var(--line); border-radius: 50%; object-fit: cover; flex: none; }
+.attendee-table td {
+    padding: 12px 14px;
+    border-top: 1px solid var(--soft);
+    vertical-align: middle;
+}
+.attendee-table tbody tr:hover {
+    background: #fff8fb;
+}
+.attendee-table .num {
+    text-align: right;
+    white-space: nowrap;
+}
+.attendee-table td small {
+    display: block;
+    margin-top: 2px;
+}
+.attendee-table td .attendee-status {
+    display: inline-block;
+    margin-top: 4px;
+}
+.attendee-table .code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    color: var(--pink-dark);
+}
+.who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+.who img {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+}
 
 .site-header { max-width: 800px; }
 .brand { color: var(--pink-dark); font-size: 30px; font-weight: 800; text-decoration: none; }
@@ -1773,43 +1800,4 @@ main.admin-main {
 @media (max-width: 640px) {
     .admin-attendee-filters { grid-template-columns: 1fr; }
     .admin-kpi strong { font-size: 22px; }
-=======
-.attendee-table td { 
-    padding: 12px 14px; 
-    border-top: 1px solid var(--soft); 
-    vertical-align: middle; 
-}
-.attendee-table tbody tr:hover {
-    background: #fff8fb; 
-}
-.attendee-table .num { 
-    text-align: right; 
-    white-space: nowrap; 
-}
-.attendee-table td small { 
-    display: block; 
-    margin-top: 2px; }
-.attendee-table td .attendee-status { 
-    display: inline-block; 
-    margin-top: 4px; 
-}
-.attendee-table .code { 
-    font-family: ui-monospace, Consolas, monospace; 
-    font-size: 13px; 
-    color: var(--pink-dark); 
-}
-.who { 
-    display: flex; 
-    align-items: center; 
-    gap: 10px; 
-    font-weight: 600; 
-}
-.who img {
-    width: 36px;
-    height: 36px;
-    border: 2px solid var(--line);
-    border-radius: 50%;
-    object-fit: cover;
-    flex: none;
->>>>>>> origin/main
 }
