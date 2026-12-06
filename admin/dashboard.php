@@ -101,12 +101,18 @@ $sharePercent = static fn (float $amount, float $total): float =>
     <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-<header class="site-header">
+<header class="site-header admin-header" id="top">
     <a class="brand" href="../index.php">GATEPASS</a>
     <nav class="site-nav" aria-label="Account navigation">
-        <span class="user-greeting">Admin dashboard</span>
-        <a href="../index.php">View site</a>
-        <a href="../logout.php">Logout</a>
+        <span class="user-greeting admin-role">Admin dashboard</span>
+        <a class="nav-pill" href="../index.php">
+            <svg class="nav-pill-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            View site
+        </a>
+        <a class="nav-logout" href="../logout.php">
+            <svg class="nav-logout-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Logout
+        </a>
     </nav>
 </header>
 
@@ -116,13 +122,29 @@ $sharePercent = static fn (float $amount, float $total): float =>
         <p class="section-sub">Manage events, monitor ticket sales, and update attendee check-in status.</p>
     </section>
 
+    <!-- Section switcher: hidden until admin-tabs.js runs, so without JS all sections simply stack as before. -->
+    <div class="admin-tabs" role="tablist" aria-label="Dashboard sections" data-admin-tabs hidden>
+        <button type="button" class="admin-tab" role="tab" id="tab-events" data-tab="events" aria-controls="panel-events" aria-selected="true">
+            <svg class="admin-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Event &amp; schedule management
+        </button>
+        <button type="button" class="admin-tab" role="tab" id="tab-analytics" data-tab="analytics" aria-controls="panel-analytics" aria-selected="false" tabindex="-1">
+            <svg class="admin-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            GAD disaggregated analytics
+        </button>
+        <button type="button" class="admin-tab" role="tab" id="tab-attendees" data-tab="attendees" aria-controls="panel-attendees" aria-selected="false" tabindex="-1">
+            <svg class="admin-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Attendee management
+        </button>
+    </div>
+
     <?php if ($adminFlash !== null && isset($adminFlash['message']) && is_string($adminFlash['message'])): ?>
     <p class="admin-flash <?= ($adminFlash['type'] ?? '') === 'success' ? 'admin-flash-success' : 'admin-flash-error' ?>" role="status">
         <?= $escape($adminFlash['message']) ?>
     </p>
     <?php endif; ?>
 
-    <section class="box" aria-labelledby="events-heading">
+    <section class="box admin-panel" id="panel-events" data-tab-panel="events" aria-labelledby="events-heading">
         <div class="section-head">
             <h2 class="section-title" id="events-heading">Event &amp; schedule management</h2>
             <p class="section-sub">Create events, update schedule details, archive events, or delete events with no tickets.</p>
@@ -217,9 +239,16 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <?php endforeach; ?>
             <?php endif; ?>
         </div>
+
+        <div class="admin-section-footer">
+            <a class="back-to-top" href="#top" data-back-to-top>
+                <svg class="back-to-top-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Back to top
+            </a>
+        </div>
     </section>
 
-    <section class="box" aria-labelledby="analytics-heading">
+    <section class="box admin-panel" id="panel-analytics" data-tab-panel="analytics" aria-labelledby="analytics-heading">
         <div class="section-head">
             <h2 class="section-title" id="analytics-heading">GAD disaggregated analytics</h2>
             <p class="section-sub">Non-cancelled registrations and ticket revenue, disaggregated by gender identity and ticket tier.</p>
@@ -246,7 +275,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Gender</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th><th>% share</th></tr>
+                            <tr><th>Gender</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>% share</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($genderRows === []): ?>
@@ -276,7 +305,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Ticket tier</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th><th>% share</th></tr>
+                            <tr><th>Ticket tier</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th><th>% share</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($tierRows === []): ?>
@@ -306,7 +335,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
                 <div class="table-wrap">
                     <table class="attendee-table admin-analytics-table">
                         <thead>
-                            <tr><th>Gender</th><th>Ticket tier</th><th>Registrations</th><th>Tickets sold</th><th>Revenue</th></tr>
+                            <tr><th>Gender</th><th>Ticket tier</th><th class="num">Registrations</th><th class="num">Tickets sold</th><th class="num">Revenue</th></tr>
                         </thead>
                         <tbody>
                             <?php if ($crossRows === []): ?>
@@ -329,7 +358,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
         </div>
     </section>
 
-    <section class="box" aria-labelledby="attendees-heading">
+    <section class="box admin-panel" id="panel-attendees" data-tab-panel="attendees" aria-labelledby="attendees-heading">
         <div class="attendees-heading">
             <h2 class="attendees-title" id="attendees-heading">Attendee management <span class="attendee-count" id="attendeeCount">0</span></h2>
             <div class="admin-attendee-filters">
@@ -378,6 +407,7 @@ $sharePercent = static fn (float $amount, float $total): float =>
     </section>
 </main>
 
+<script src="../assets/admin-tabs.js"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script src="../assets/app.js"></script>
 </body>

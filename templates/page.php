@@ -22,9 +22,15 @@ declare(strict_types=1);
             <?php endif; ?>
         </span>
         <?php if ($user->isAdmin()): ?>
-        <a href="admin/dashboard.php">Admin Portal</a>
+        <a class="nav-pill nav-pill-accent" href="admin/dashboard.php">
+            <svg class="nav-pill-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+            Admin Portal
+        </a>
         <?php endif; ?>
-        <a href="logout.php">Logout</a>
+        <a class="nav-logout" href="logout.php">
+            <svg class="nav-logout-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Logout
+        </a>
         <?php else: ?>
         <a href="login.php">Login</a>
         <a href="register.php">Register</a>
@@ -128,7 +134,10 @@ declare(strict_types=1);
             <label for="badge-photo">Badge photo</label>
             <span class="field-hint">JPG, PNG or WebP, max 2 MB</span>
             <input id="badge-photo" type="file" name="badge_photo" accept=".jpg,.jpeg,.png,.webp" required>
-            <img id="badge-photo-preview" class="badge-preview" alt="Selected badge photo preview" hidden>
+            <figure class="badge-preview-frame">
+                <img id="badge-photo-preview" class="badge-preview" alt="Selected badge photo preview" hidden>
+                <figcaption class="badge-preview-caption">Badge preview</figcaption>
+            </figure>
 
             <button type="submit" class="btn-primary">Confirm booking</button>
         </form>
@@ -147,17 +156,35 @@ declare(strict_types=1);
         <div class="ticket-list">
             <?php foreach ($bookings as $booking): ?>
             <article class="ticket-card">
-                <img class="digital-badge" src="uploads/<?= $escape((string) $booking['photo']) ?>" alt="Digital event badge for <?= $escape((string) $booking['event_name']) ?>">
+                <div class="ticket-stub">
+                    <img class="digital-badge" src="uploads/<?= $escape((string) $booking['photo']) ?>" alt="Digital event badge for <?= $escape((string) $booking['event_name']) ?>">
+                </div>
                 <div class="ticket-details">
-                    <p class="code"><?= $escape((string) $booking['ticket_code']) ?></p>
+                    <div class="ticket-top">
+                        <p class="code"><?= $escape((string) $booking['ticket_code']) ?></p>
+                        <p class="attendee-status ticket-status is-<?= $escape((string) $booking['status']) ?>">Status: <?= $escape((string) $booking['status']) ?></p>
+                    </div>
                     <h3><?= $escape((string) $booking['event_name']) ?></h3>
-                    <p><?= $escape((string) $booking['day_label']) ?> - <?= $escape((string) $booking['event_date']) ?></p>
-                    <?php if ($booking['guest'] !== ''): ?>
-                    <p>Guest: <?= $escape((string) $booking['guest']) ?></p>
-                    <?php endif; ?>
-                    <p><?= $escape((string) $booking['tier_label']) ?> &times; <?= (int) $booking['qty'] ?></p>
-                    <p>Total: <?= $escape($registration->formatPeso((float) $booking['total'])) ?></p>
-                    <p class="attendee-status">Status: <?= $escape((string) $booking['status']) ?></p>
+                    <dl class="ticket-meta">
+                        <div>
+                            <dt>Date</dt>
+                            <dd><?= $escape((string) $booking['day_label']) ?> - <?= $escape((string) $booking['event_date']) ?></dd>
+                        </div>
+                        <?php if ($booking['guest'] !== ''): ?>
+                        <div>
+                            <dt>Guest</dt>
+                            <dd><?= $escape((string) $booking['guest']) ?></dd>
+                        </div>
+                        <?php endif; ?>
+                        <div>
+                            <dt>Tickets</dt>
+                            <dd><?= $escape((string) $booking['tier_label']) ?> &times; <?= (int) $booking['qty'] ?></dd>
+                        </div>
+                        <div class="ticket-total">
+                            <dt>Total</dt>
+                            <dd><?= $escape($registration->formatPeso((float) $booking['total'])) ?></dd>
+                        </div>
+                    </dl>
                 </div>
             </article>
             <?php endforeach; ?>

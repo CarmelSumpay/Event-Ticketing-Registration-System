@@ -695,9 +695,930 @@ input[type=text]:focus, select:focus, input[type=file]:focus {
 .btn-primary:hover { 
     background: #9d174d; 
 }
-button:focus-visible { 
-    outline: 3px solid var(--pink); 
-    outline-offset: 2px; 
+button:focus-visible {
+    outline: 3px solid var(--pink);
+    outline-offset: 2px;
+}
+
+/* Auth pages: secondary "Register" CTA + card footer prompt.
+   Kept above the end of the file on purpose: the tail of this stylesheet
+   currently sits inside an unclosed @media block (unresolved merge markers). */
+.site-nav .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 2px solid var(--pink-dark);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--pink-dark);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.18s ease;
+}
+.site-nav .nav-cta:hover {
+    border-color: #9d174d;
+    background: #fff;
+    color: #9d174d;
+    box-shadow: 0 6px 14px rgba(190, 24, 93, 0.16);
+    transform: translateY(-1px);
+}
+.site-nav .nav-cta:active {
+    background: var(--soft);
+    box-shadow: none;
+    transform: translateY(0);
+}
+.site-nav .nav-cta:focus-visible {
+    outline: 3px solid var(--pink-dark);
+    outline-offset: 3px;
+}
+
+.auth-box .auth-switch {
+    margin: 24px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--soft);
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+}
+.auth-box .auth-switch a {
+    display: inline-block;
+    padding: 4px 2px;
+    border-radius: 6px;
+    color: var(--pink-dark);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.18s ease, text-decoration-thickness 0.18s ease;
+}
+.auth-box .auth-switch a:hover {
+    color: #9d174d;
+    text-decoration-thickness: 2px;
+}
+.auth-box .auth-switch a:focus-visible {
+    outline: 2px solid var(--pink-dark);
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .site-nav .nav-cta { padding: 0 16px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-nav .nav-cta, .auth-box .auth-switch a { transition: none; }
+    .site-nav .nav-cta:hover { transform: none; }
+}
+
+/* ==========================================================
+   Attendee home (index.php / templates/page.php) polish.
+   Scoped with #book / #my-tickets / .site-nav so it wins over the
+   older rules further down without touching them.
+   ========================================================== */
+
+/* 1. Header: name + Logout */
+.site-nav .user-greeting {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--text);
+    font-size: 15px;
+}
+.site-nav .nav-logout,
+.site-nav .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--pink-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.site-nav .nav-logout-icon, .site-nav .nav-pill-icon { flex: none; }
+.site-nav .nav-logout:hover,
+.site-nav .nav-pill:hover {
+    border-color: var(--pink-dark);
+    background: #fff;
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
+}
+.site-nav .nav-logout:active, .site-nav .nav-pill:active { background: var(--soft); box-shadow: none; }
+.site-nav .nav-logout:focus-visible, .site-nav .nav-pill:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+
+/* Accent pill (e.g. Admin Portal): soft-filled so it reads as a
+   destination, a step above the outlined Logout, below solid CTAs. */
+.site-nav .nav-pill.nav-pill-accent {
+    border-color: var(--line);
+    background: var(--soft);
+    color: var(--pink-dark);
+}
+.site-nav .nav-pill.nav-pill-accent:hover {
+    border-color: var(--pink-dark);
+    background: #fbcfe8;
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.16);
+}
+.site-nav .nav-pill.nav-pill-accent:active {
+    background: var(--line);
+    color: #9d174d; /* keeps 4.8:1 on the pressed fill */
+    box-shadow: none;
+}
+
+/* 2. Booking form rhythm: label sits close to its own control,
+   generous space before the next field. */
+#book form > label,
+#book .form-row label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+}
+#book form > select,
+#book form > input[type=file],
+#book .form-row input[type=number] {
+    margin: 0 0 22px;
+}
+#book .form-row { gap: 0 20px; }
+#book .form-row input[type=number] { min-height: 50px; }
+#book form > label + .field-hint { margin: -4px 0 10px; }
+
+#book .live-total {
+    display: flex;
+    align-items: center;
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--pink-dark);
+    border-radius: 14px;
+    background: #fff8fb;
+    color: var(--pink-dark);
+    font-size: 16px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+#book form > input[type=file] { padding: 9px 12px; cursor: pointer; }
+#book form > input[type=file]::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.18s ease;
+}
+#book form > input[type=file]::file-selector-button:hover { background: var(--line); }
+#book .btn-primary { margin-top: 6px; }
+
+/* 3. Native <select> with a cleaner face */
+#book select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+ 
+50px;
+    padding: 12px 46px 12px 16px;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 18px 18px;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+#book select:hover { border-color: #f472b6; background-color: #fffafc; }
+#book select:focus { outline: none; }
+#book select:focus-visible,
+#book select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent; /* keeps a ring in Windows high-contrast mode */
+}
+#book select:invalid { color: var(--muted); font-weight: 500; }
+#book select option { color: var(--text); font-weight: 500; }
+#book select optgroup { color: var(--pink-dark); font-weight: 700; }
+
+/* 4. Badge photo preview card (hidden until a photo is chosen) */
+#book .badge-preview-frame {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: -8px 0 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff8fb 0%, #ffeef6 100%);
+}
+#book .badge-preview-frame:has(> .badge-preview[hidden]) { display: none; }
+#book .badge-preview[hidden] { display: none; }
+#book .badge-preview {
+    display: block;
+    flex: none;
+    width: 96px;
+    height: 96px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center;
+    background: var(--soft);
+    box-shadow: 0 0 0 2px var(--pink), 0 8px 18px rgba(190, 24, 93, 0.18);
+}
+#book .badge-preview-caption {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* 5. My tickets: stub + details ticket layout */
+#my-tickets .ticket-list { gap: 18px; }
+#my-tickets .ticket-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(74, 23, 69, 0.07);
+}
+#my-tickets .ticket-stub {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 20px 16px;
+    background: linear-gradient(160deg, #fce7f3 0%, #fbcfe8 100%);
+    border-right: 2px dashed #f472b6;
+}
+/* perforation notches */
+#my-tickets .ticket-stub::before,
+#my-tickets .ticket-stub::after {
+    content: "";
+    position: absolute;
+    right: -11px;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: #fff;
+}
+#my-tickets .ticket-stub::before { top: -11px; }
+#my-tickets .ticket-stub::after { bottom: -11px; }
+#my-tickets .digital-badge {
+    display: block;
+    width: 104px;
+    height: 104px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--soft);
+    box-shadow: 0 0 0 2px var(--pink-dark), 0 8px 18px rgba(190, 24, 93, 0.22);
+}
+#my-tickets .ticket-details { padding: 18px 22px 20px; min-width: 0; }
+#my-tickets .ticket-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+#my-tickets .ticket-details p { margin: 0; }
+#my-tickets .code {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    word-break: break-all;
+}
+#my-tickets .ticket-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 700;
+}
+#my-tickets .ticket-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+#my-tickets .ticket-status.is-confirmed { background: #e9f8ee; color: #176536; }
+#my-tickets .ticket-status.is-checked_in { background: #f3e8ff; color: #6b21a8; }
+#my-tickets .ticket-status.is-cancelled { background: #f1edf0; color: #65525d; }
+#my-tickets .ticket-details h3 {
+    margin: 12px 0 14px;
+    color: var(--pink-dark);
+    font-size: 20px;
+    line-height: 1.25;
+}
+#my-tickets .ticket-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px 20px;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--soft);
+}
+#my-tickets .ticket-meta dt {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+#my-tickets .ticket-meta dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+#my-tickets .ticket-total dd {
+    color: var(--pink-dark);
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+    #my-tickets .ticket-card { grid-template-columns: 1fr; }
+    #my-tickets .ticket-stub {
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 2px dashed #f472b6;
+    }
+    #my-tickets .ticket-stub::before,
+    #my-tickets .ticket-stub::after { top: auto; right: auto; bottom: -11px; }
+    #my-tickets .ticket-stub::before { left: -11px; }
+    #my-tickets .ticket-stub::after { right: -11px; }
+    #my-tickets .ticket-details { padding: 16px 18px 18px; }
+    #my-tickets .ticket-meta { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 380px) {
+    #my-tickets .ticket-meta { grid-template-columns: 1fr; }
+    .site-nav .nav-logout, .site-nav .nav-pill { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-nav .nav-logout, .site-nav .nav-pill, #book select,
+    #book form > input[type=file]::file-selector-button { transition: none; }
+}
+
+/* ==========================================================
+   Admin dashboard (admin/dashboard.php) polish.
+   Prefixed with .admin-header / .admin-main so these win over the
+   older admin rules further down the file.
+   ========================================================== */
+
+/* 1–2. Header shares the main column's width + side gutters */
+.site-header.admin-header,
+main.admin-main {
+    max-width: 1280px;
+    padding-left: clamp(16px, 4vw, 40px);
+    padding-right: clamp(16px, 4vw, 40px);
+}
+.site-header.admin-header {
+    padding-top: 24px;
+    padding-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+.admin-header .site-nav { gap: 10px; }
+.admin-header .admin-role {
+    margin-right: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* 3. Page heading: left-aligned, sharing one edge with the tabs and cards */
+.admin-main .admin-page-heading {
+    margin: 18px 0 20px;
+    padding-bottom: 0;
+    border-bottom: 0;
+    text-align: left;
+}
+.admin-main .admin-page-heading .section-sub {
+    max-width: 620px;
+    margin: 8px 0 0;
+}
+
+/* Section switcher (tabs) – same pill language as the header buttons */
+.admin-main .admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 24px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--soft);
+}
+.admin-main .admin-tabs[hidden] { display: none; }
+.admin-main .admin-tabs .admin-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    width: auto;
+    min-height: 46px;
+    margin: 0;
+    padding: 0 20px 0 16px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pink-dark);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    white-space: nowrap;
+    box-shadow: none;
+    transform: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-main .admin-tabs .admin-tab-icon { flex: none; }
+.admin-main .admin-tabs .admin-tab:hover {
+    border-color: var(--pink-dark);
+    background: #fff;
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
+    transform: none;
+}
+.admin-main .admin-tabs .admin-tab:active { background: var(--soft); box-shadow: none; }
+.admin-main .admin-tabs .admin-tab.is-active,
+.admin-main .admin-tabs .admin-tab[aria-selected="true"] {
+    border-color: var(--pink-dark);
+    background: var(--pink-dark);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(190, 24, 93, 0.25);
+}
+.admin-main .admin-tabs .admin-tab.is-active:hover,
+.admin-main .admin-tabs .admin-tab[aria-selected="true"]:hover {
+    border-color: #9d174d;
+    background: #9d174d;
+    color: #fff;
+}
+.admin-main .admin-tabs .admin-tab:focus { outline: none; }
+.admin-main .admin-tabs .admin-tab:focus-visible {
+    outline: 3px solid var(--pink-dark);
+    outline-offset: 3px;
+}
+
+.admin-main .admin-panel[hidden] { display: none; }
+.admin-main .admin-panel[role="tabpanel"]:not([hidden]) { animation: admin-panel-in 0.22s ease both; }
+@keyframes admin-panel-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+    .admin-main .admin-tabs { flex-direction: column; align-items: stretch; }
+    .admin-main .admin-tabs .admin-tab { justify-content: flex-start; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-main .admin-tabs .admin-tab { transition: none; }
+    .admin-main .admin-panel[role="tabpanel"]:not([hidden]) { animation: none; }
+}
+
+/* 4–5. Admin forms: field rhythm + control styling */
+.admin-main .admin-event-create { padding: 24px 24px 26px; }
+.admin-main .admin-event-create h3 { margin: 0 0 20px; }
+.admin-main .admin-event-card { padding: 24px; }
+.admin-main .admin-form .form-row,
+.admin-main .admin-schedule-form .form-row { gap: 0 20px; }
+
+.admin-main .admin-form label,
+.admin-main .admin-schedule-form label {
+    display: block;
+    margin: 0 0 18px;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+.admin-main .admin-form label .field-hint {
+    display: inline-block;
+    margin: 0 0 0 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+
+.admin-main .admin-form input[type=text],
+.admin-main .admin-form input[type=date],
+.admin-main .admin-schedule-form input[type=text],
+.admin-main .admin-schedule-form input[type=date],
+.admin-main .admin-schedule-form select,
+.admin-main .admin-attendee-filters input[type=text],
+.admin-main .admin-attendee-filters select {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 8px 0 0;
+    padding: 11px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background-color: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.admin-main .admin-form input:hover,
+.admin-main .admin-schedule-form input:hover,
+.admin-main .admin-schedule-form select:hover,
+.admin-main .admin-attendee-filters input:hover,
+.admin-main .admin-attendee-filters select:hover {
+    border-color: #f472b6;
+    background-color: #fffafc;
+}
+.admin-main .admin-form input:focus,
+.admin-main .admin-schedule-form input:focus,
+.admin-main .admin-schedule-form select:focus,
+.admin-main .admin-attendee-filters input:focus,
+.admin-main .admin-attendee-filters select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent;
+}
+
+/* Date fields: native picker kept, face refined */
+.admin-main input[type=date] {
+    color-scheme: light;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+.admin-main input[type=date]::-webkit-datetime-edit { padding: 0; }
+.admin-main input[type=date]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+.admin-main input[type=date]::-webkit-calendar-picker-indicator {
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 8px;
+    background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='2.5' fill='none' stroke='%23be185d' stroke-width='2'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 16px 16px no-repeat;
+    opacity: 1;
+    cursor: pointer;
+}
+.admin-main input[type=date]::-webkit-calendar-picker-indicator:hover { background-color: var(--line); }
+
+/* Selects in admin forms/filters get the same chevron as the booking form */
+.admin-main .admin-schedule-form select,
+.admin-main .admin-attendee-filters select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 16px;
+    cursor: pointer;
+}
+
+.admin-main .admin-form button,
+.admin-main .admin-schedule-form button { margin-top: 4px; }
+.admin-main .admin-schedule-form { padding: 20px 0 22px; }
+.admin-main .admin-delete-form { padding-top: 16px; }
+
+/* Attendee filters: labels breathe above their controls */
+.admin-main .admin-attendee-filters { gap: 14px 16px; margin-top: 6px; }
+.admin-main .admin-attendee-filters label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.admin-main .admin-attendee-filters input[type=text],
+.admin-main .admin-attendee-filters select {
+    margin-top: 6px;
+    color: var(--text);
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+@media (max-width: 640px) {
+    .site-header.admin-header { justify-content: flex-start; }
+    .admin-header .site-nav { justify-content: flex-start; }
+    .admin-main .admin-event-create,
+    .admin-main .admin-event-card { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-main input, .admin-main select { transition: none; }
+}
+
+/* ----------------------------------------------------------
+   Admin: back-to-top, analytics, attendee table, status select
+   ---------------------------------------------------------- */
+
+/* 1. Back to top – same outlined pill as the header buttons */
+.admin-main .admin-section-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 2px solid var(--soft);
+}
+.admin-main .back-to-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pink-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.admin-main .back-to-top-icon { flex: none; }
+.admin-main .back-to-top:hover {
+    border-color: var(--pink-dark);
+    color: #9d174d;
+    box-shadow: 0 4px 12px rgba(190, 24, 93, 0.14);
+}
+.admin-main .back-to-top:active { background: var(--soft); box-shadow: none; }
+.admin-main .back-to-top:focus-visible { outline: 3px solid var(--pink-dark); outline-offset: 3px; }
+
+/* Shared table polish (analytics + attendees) */
+.admin-main .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    -webkit-overflow-scrolling: touch;
+    /* scroll shadows: a soft edge appears only on the side with hidden columns */
+    background:
+        linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0)) left center / 40px 100% no-repeat local,
+        linear-gradient(270deg, #fff 30%, rgba(255, 255, 255, 0)) right center / 40px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, rgba(190, 24, 93, 0.16), transparent) left center / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, rgba(190, 24, 93, 0.16), transparent) right center / 14px 100% no-repeat scroll,
+        #fff;
+}
+.admin-main .attendee-table { border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.admin-main .attendee-table th {
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--pink-dark);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.admin-main .attendee-table td {
+    padding: 14px 18px;
+    border-top: 1px solid #fbe3ee;
+    background: transparent;
+    color: var(--text);
+    line-height: 1.45;
+    vertical-align: middle;
+}
+.admin-main .attendee-table tbody tr:first-child td { border-top: 0; }
+.admin-main .attendee-table tbody tr:nth-child(even) td { background: rgba(255, 240, 246, 0.45); }
+.admin-main .attendee-table tbody tr:hover td { background: #fff3f8; }
+.admin-main .attendee-table .num,
+.admin-main .attendee-table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.admin-main .attendee-table td[colspan] {
+    padding: 28px 18px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+    white-space: normal;
+}
+
+/* 2. GAD analytics: KPI cards + stacked breakdown panels */
+.admin-main .admin-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin: 0 0 32px;
+}
+.admin-main .admin-kpi {
+    position: relative;
+    gap: 10px;
+    padding: 22px 24px 22px 28px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fff 0%, #fff6fa 100%);
+}
+.admin-main .admin-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 5px;
+    background: linear-gradient(180deg, #f472b6, var(--pink-dark));
+}
+.admin-main .admin-kpi span {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.admin-main .admin-kpi strong {
+    color: var(--pink-dark);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.admin-main .admin-analytics-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+}
+.admin-main .admin-analytics-panel {
+    padding: 22px 24px 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+}
+.admin-main .admin-analytics-panel h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    color: var(--pink-dark);
+    font-size: 18px;
+    line-height: 1.3;
+}
+.admin-main .admin-analytics-panel h3::before {
+    content: "";
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--pink-dark);
+}
+.admin-main .admin-cross-panel { grid-column: auto; }
+.admin-main .admin-analytics-table { min-width: 620px; }
+.admin-main .admin-analytics-table td:first-child { font-weight: 700; }
+.admin-main .share-cell { min-width: 190px; }
+.admin-main .share-cell > span:first-child {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.admin-main .share-bar { height: 8px; background: #fde4ef; }
+
+/* 3. Attendee table: sized, non-wrapping columns; horizontal scroll inside the card */
+.admin-main .admin-attendee-table { min-width: 1480px; }
+.admin-main .admin-attendee-table td { white-space: nowrap; }
+/* Row # */
+.admin-main .admin-attendee-table th:nth-child(1),
+.admin-main .admin-attendee-table td:nth-child(1) {
+    width: 64px;
+    color: var(--muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.admin-main .admin-attendee-table td:nth-child(1) { font-weight: 700; }
+/* Badge photo */
+.admin-main .admin-attendee-table th:nth-child(2),
+.admin-main .admin-attendee-table td:nth-child(2) { width: 84px; }
+.admin-main .admin-attendee-table .badge-thumb {
+    width: 46px;
+    height: 46px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--line);
+}
+/* Name & email: the one column allowed to wrap, so long emails never get cut */
+.admin-main .admin-attendee-table td:nth-child(3) {
+    min-width: 230px;
+    max-width: 300px;
+    white-space: normal;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.admin-main .admin-attendee-table td:nth-child(3) small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+/* Gender & pronouns, Event: allow a calm two-line wrap */
+.admin-main .admin-attendee-table td:nth-child(4) { min-width: 160px; white-space: normal; }
+.admin-main .admin-attendee-table td:nth-child(5) { min-width: 190px; max-width: 260px; white-space: normal; font-weight: 600; }
+/* Ticket code */
+.admin-main .admin-attendee-table td:nth-child(8) {
+    color: var(--pink-dark);
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+/* Total */
+.admin-main .admin-attendee-table th:nth-child(9),
+.admin-main .admin-attendee-table td:nth-child(9) { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-main .admin-attendee-table td:nth-child(9) { font-weight: 800; }
+/* Status: badge above its dropdown */
+.admin-main .admin-attendee-table th:nth-child(12),
+.admin-main .admin-attendee-table td:nth-child(12) { min-width: 190px; }
+.admin-main .admin-attendee-table .status-badge { display: table; margin: 0 0 8px; }
+.admin-main .admin-attendee-table td[colspan] { width: auto; color: var(--muted); font-weight: 600; text-align: center; }
+
+/* 4. Status dropdown (table) – same face as the other admin selects */
+.admin-main .status-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 160px;
+    min-height: 40px;
+    margin: 0;
+    padding: 8px 36px 8px 12px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%23be185d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 15px 15px;
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.admin-main .status-select:hover { border-color: #f472b6; background-color: #fffafc; }
+.admin-main .status-select:focus {
+    border-color: var(--pink-dark);
+    box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.2);
+    outline: 2px solid transparent;
+}
+.admin-main .status-select:disabled { opacity: 0.6; cursor: progress; }
+.admin-main .status-select option { color: var(--text); font-weight: 500; }
+
+@media (max-width: 640px) {
+    .admin-main .admin-analytics-panel { padding: 16px; }
+    .admin-main .admin-kpi strong { font-size: 25px; }
+    .admin-main .admin-section-footer { justify-content: stretch; }
+    .admin-main .back-to-top { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-main .back-to-top, .admin-main .status-select { transition: none; }
 }
 
 /* Sort controls as a segmented control */
